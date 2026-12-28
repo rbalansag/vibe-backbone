@@ -11,6 +11,7 @@ Usage:
                                    without overwriting custom rules
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
   vibe-backbone doctor                  Check if your project looks healthy
+  vibe-backbone status                  Same as doctor
   vibe-backbone release-note            Create a simple release note
   vibe-backbone deploy                  Show simple steps to put your project online
   vibe-backbone help                    Show simple next steps
@@ -36,7 +37,8 @@ export async function run(argv) {
       const { check } = await import('./commands/check.js');
       return check(rest);
     }
-    case 'doctor': {
+    case 'doctor':
+    case 'status': {
       const { doctor } = await import('./commands/doctor.js');
       return doctor(rest);
     }

@@ -16,6 +16,7 @@ What to do:
    npx @rbalansag/vibe-backbone-cli save
 
 Other commands:
+  npx @rbalansag/vibe-backbone-cli status        Same as doctor
   npx @rbalansag/vibe-backbone-cli check         Check guardrail files
   npx @rbalansag/vibe-backbone-cli sync          Fix guardrail files
   npx @rbalansag/vibe-backbone-cli deploy        Show how to put your project online
