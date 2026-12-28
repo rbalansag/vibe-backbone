@@ -28,3 +28,19 @@ test('init + doctor + check works for nextjs starter', () => {
   assert.equal(doctor.status, 0, doctor.stderr + doctor.stdout);
   assert.match(doctor.stdout, /Project looks healthy/);
 });
+
+test('init + doctor + check works for fastapi starter', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-smoke-'));
+  const r = run(['init', 'my-api', '--yes', '--platform', 'backend', '--stack', 'fastapi', '--arch', 'layered', '--design', 'none', '--domain', 'none', '--no-docker', '--no-git'], tmp);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const proj = path.join(tmp, 'my-api');
+  assert.ok(fs.existsSync(path.join(proj, 'app/main.py')));
+  assert.ok(fs.existsSync(path.join(proj, 'requirements.txt')));
+
+  const check = run(['check'], proj);
+  assert.equal(check.status, 0, check.stderr + check.stdout);
+
+  const doctor = run(['doctor'], proj);
+  assert.equal(doctor.status, 0, doctor.stderr + doctor.stdout);
+  assert.match(doctor.stdout, /Project looks healthy|No unsaved changes|Git project ready/);
+});
