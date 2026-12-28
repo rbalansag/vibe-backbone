@@ -88,7 +88,7 @@ export const STACKS = {
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
@@ -177,7 +177,7 @@ Open the app and you should see: "Proof: ${name} is working."
     env: {
       path: 'server/utils/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
@@ -391,7 +391,7 @@ flutter run --dart-define-from-file=env.json
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
@@ -666,7 +666,7 @@ go run ./cmd/server
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
@@ -801,7 +801,7 @@ uvicorn app.main:app --reload
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
@@ -1256,7 +1256,7 @@ When you press Play, the Output panel should show: Proof: ${name} is working.
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-function createEnvValidator(schema, opts = {}) {
+function createEnvValidator<T extends z.ZodTypeAny>(schema: T, opts: { source?: Record<string, string | undefined>; exit?: boolean } = {}): z.infer<T> {
   const source = opts.source ?? process.env;
   const result = schema.safeParse(source);
   if (!result.success) {
