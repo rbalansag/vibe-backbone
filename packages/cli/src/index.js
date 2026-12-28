@@ -10,6 +10,7 @@ Usage:
                                    Update .cursor/rules from @rbalansag/vibe-backbone-rules
                                    without overwriting custom rules
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
+  vibe-backbone doctor                  Check if your project looks healthy
   vibe-backbone --version | --help
 
 Run "vibe-backbone init --help" for init options.
@@ -31,6 +32,10 @@ export async function run(argv) {
     case 'check': {
       const { check } = await import('./commands/check.js');
       return check(rest);
+    }
+    case 'doctor': {
+      const { doctor } = await import('./commands/doctor.js');
+      return doctor(rest);
     }
     case 'save':
     case 'github': {

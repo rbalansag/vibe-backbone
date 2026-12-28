@@ -45,6 +45,7 @@ npx @rbalansag/vibe-backbone-cli init my-app     # setup wizard
 npx @rbalansag/vibe-backbone-cli save             # save your work to GitHub (no git knowledge needed)
 npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom rules untouched)
 npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules
+npx @rbalansag/vibe-backbone-cli doctor           # check if your project looks healthy
 ```
 
 Wizard flow: first describe what you want to build in plain language. VibeBackbone recommends a setup (platform, stack, structure, design) and explains why. You can accept it or choose manually. Manual choices: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.

@@ -1,0 +1,83 @@
+import path from 'node:path';
+import fs from 'fs-extra';
+import { parseArgs } from 'node:util';
+import { execSync } from 'node:child_process';
+import { loadConfig } from '../lib/config.js';
+import { loadRulesPackage, buildPlan } from '../lib/rules.js';
+import { CliError } from '../lib/errors.js';
+
+const HELP = `Usage: vibe-backbone doctor
+
+Check if your project looks healthy (rules, config, env, git).`;
+
+function ok(msg) { console.log(`OK  ${msg}`); }
+function warn(msg) { console.log(`WARN  ${msg}`); }
+function bad(msg) { console.log(`MISS  ${msg}`); }
+
+export async function doctor(argv) {
+  let values;
+  try {
+    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' } } }));
+  } catch (e) { throw new CliError(e.message); }
+  if (values.help) { console.log(HELP); return; }
+
+  const cwd = process.cwd();
+  let problems = 0;
+
+  // config
+  let config;
+  try {
+    config = await loadConfig(cwd);
+    ok('vibe-backbone.config.json found.');
+  } catch (e) {
+    bad(`config: ${e.message}`);
+    console.log('\nProject check finished with problems.');
+    process.exitCode = 1;
+    return;
+  }
+
+  // rules
+  try {
+    const pkg = await loadRulesPackage(cwd);
+    const plan = await buildPlan({ cwd, config, pkg });
+    const issues = plan.entries.filter((e) => e.status !== 'current');
+    if (issues.length === 0) ok(`Guardrail rules are in sync (${plan.entries.length} checked).`);
+    else {
+      for (const i of issues) { bad(`rule ${i.target}: ${i.status}`); problems++; }
+    }
+  } catch (e) {
+    bad(`rules check failed: ${e.message}`); problems++;
+  }
+
+  // env validator
+  if (config.envValidator) {
+    const p = path.join(cwd, config.envValidator);
+    if (await fs.pathExists(p)) ok(`Env validator found (${config.envValidator}).`);
+    else { bad(`Env validator missing (${config.envValidator}).`); problems++; }
+  }
+
+  // .env.example
+  if (await fs.pathExists(path.join(cwd, '.env.example'))) ok('.env.example found.');
+  else warn('.env.example not found (optional but recommended).');
+
+  // git
+  try {
+    execSync('git rev-parse --is-inside-work-tree', { cwd, stdio: 'ignore' });
+    ok('Git project ready.');
+  } catch {
+    warn('Not a git project yet. Run "vibe-backbone save" to set it up.');
+  }
+
+  // AGENTS/llms
+  for (const f of ['AGENTS.md', 'llms.txt']) {
+    if (await fs.pathExists(path.join(cwd, f))) ok(`${f} found.`);
+    else warn(`${f} missing (run init/sync to generate).`);
+  }
+
+  if (problems > 0) {
+    console.log(`\nProject check finished with ${problems} problem(s).`);
+    process.exitCode = 1;
+  } else {
+    console.log('\nProject looks healthy.');
+  }
+}
