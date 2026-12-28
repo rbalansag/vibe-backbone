@@ -115,8 +115,8 @@ export async function save(argv) {
   }
 
   // Ensure remote
-  const remote = git(cwd, ['remote', 'get-url', 'origin']);
-  if (remote.status !== 0) {
+  const origin = git(cwd, ['remote', 'get-url', 'origin']);
+  if (origin.status !== 0) {
     const folder = path.basename(cwd);
     let repoName = values['repo-name'];
     if (!repoName) {
@@ -142,14 +142,16 @@ export async function save(argv) {
     if (create.status !== 0) {
       throw new CliError('Could not create the GitHub repo. Check your gh login and repo name, then try again.');
     }
-    p.outro('Saved to GitHub.');
+    const remote = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
+    p.outro(remote ? `Saved to GitHub: ${remote}` : 'Saved to GitHub.');
     return;
   }
 
   // Remote exists: save and push
   const status = gitMust(cwd, ['status', '--porcelain']);
   if (!status) {
-    p.outro('Nothing new to save. Your project is already up to date.');
+    const remote = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
+    p.outro(remote ? `Nothing new to save. Repo: ${remote}` : 'Nothing new to save. Your project is already up to date.');
     return;
   }
 
@@ -170,5 +172,6 @@ export async function save(argv) {
     throw new CliError('Saved locally, but push failed. Check your internet or GitHub access, then run "vibe-backbone save" again.');
   }
 
-  p.outro('Saved to GitHub.');
+  const repoUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
+  p.outro(repoUrl ? `Saved to GitHub: ${repoUrl}` : 'Saved to GitHub.');
 }
