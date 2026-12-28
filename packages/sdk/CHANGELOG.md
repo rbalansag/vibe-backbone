@@ -1,5 +1,11 @@
 # @rbalansag/vibe-backbone-sdk
 
+## 1.0.2
+
+### Patch Changes
+
+- 52fc2d9: Add plain-language setup recommendations, more starters, doctor/deploy/help commands, and save flow improvements.
+
 ## 1.0.1
 
 ### Patch Changes

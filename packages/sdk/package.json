@@ -1,6 +1,6 @@
 {
   "name": "@rbalansag/vibe-backbone-sdk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Runtime helpers for VibeBackbone projects: env validation, telemetry events, and prompt context.",
   "license": "MIT",
   "type": "module",
