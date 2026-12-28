@@ -65,6 +65,7 @@ npx @rbalansag/vibe-backbone-cli save
 
 ```bash
 npx @rbalansag/vibe-backbone-cli init my-app     # setup wizard
+npx @rbalansag/vibe-backbone-cli init my-app --yes --describe "a booking app for my salon"  # non-interactive
 npx @rbalansag/vibe-backbone-cli save             # save your work to GitHub (no git knowledge needed)
 npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom rules untouched)
 npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules

@@ -24,6 +24,7 @@ const HELP = `Usage: vibe-backbone init [name] [options]
 
 Runs the interactive wizard. Any option below skips its prompt.
 
+  --describe "<idea>"        plain-language idea used to recommend a setup
   --platform <${Object.keys(PLATFORMS).join('|')}>
   --stack <${Object.keys(STACKS).join('|')}>
   --arch <${Object.keys(ARCHITECTURES).join('|')}>
