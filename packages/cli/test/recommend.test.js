@@ -48,3 +48,9 @@ test('recommends node api for typescript backend', () => {
   assert.equal(r.platform, 'backend');
   assert.equal(r.stack, 'node-api');
 });
+
+test('recommends python script for scraper', () => {
+  const r = recommendSetup('a python script to scrape data');
+  assert.equal(r.platform, 'backend');
+  assert.equal(r.stack, 'python-script');
+});

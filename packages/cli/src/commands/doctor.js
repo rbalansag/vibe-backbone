@@ -98,7 +98,13 @@ export async function doctor(argv) {
     const hasVenv = await fs.pathExists(path.join(cwd, '.venv')) || await fs.pathExists(path.join(cwd, 'venv'));
     if (hasVenv) ok('Python virtual environment found.');
     else warn('Python virtual environment not found yet. Create one and install requirements.');
-    if (await fs.pathExists(path.join(cwd, 'app/main.py'))) ok('Run command: uvicorn app.main:app --reload');
+    if (await fs.pathExists(path.join(cwd, 'app/main.py'))) {
+      try {
+        const main = await fs.readFile(path.join(cwd, 'app/main.py'), 'utf8');
+        if (main.includes('FastAPI')) ok('Run command: uvicorn app.main:app --reload');
+        else ok('Run command: python -m app.main');
+      } catch { ok('Run command: python -m app.main'); }
+    }
   }
   if (await fs.pathExists(path.join(cwd, 'go.mod'))) ok('Run command: go run ./cmd/server');
   if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) ok('Run command: cargo run');

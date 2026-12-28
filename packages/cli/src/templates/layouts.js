@@ -6,7 +6,7 @@ export const PLATFORMS = {
   web: { label: 'Web (Full-Stack)', stacks: ['nextjs', 'nuxt'] },
   mobile: { label: 'Mobile Cross-Platform', stacks: ['flutter', 'expo'] },
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
-  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api'] },
+  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script'] },
   game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu'] },
 };
 
@@ -667,6 +667,68 @@ npm run dev
     }),
   },
 
+  'python-script': {
+    label: 'Python Script (Automation)',
+    lang: 'Python',
+    root: 'app',
+    dirs: ['tests'],
+    envExample: 'APP_ENV=development\n',
+    env: {
+      path: 'app/core/env.py',
+      content: `from functools import lru_cache
+
+from pydantic import ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_env: str = "development"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Validate the environment once. Exit with a readable report on failure."""
+    try:
+        return Settings()
+    except ValidationError as e:
+        names = ", ".join(str(err["loc"][0]).upper() for err in e.errors())
+        raise SystemExit("Invalid environment configuration: " + names) from e
+`,
+    },
+    files: ({ name }) => ({
+      'requirements.txt': 'pydantic-settings>=2.6\n',
+      'app/__init__.py': '',
+      'app/core/__init__.py': '',
+      'app/main.py': `from app.core.env import get_settings
+
+settings = get_settings()
+
+
+def main() -> None:
+    print("${name} is ready. Start building.")
+
+
+if __name__ == "__main__":
+    main()
+`,
+      'README.md': `# ${name}
+
+Starter Python script built with VibeBackbone.
+
+## Run
+
+\`\`\`bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m app.main
+\`\`\`
+`,
+    }),
+  },
+
   'rust-axum': {
     label: 'Rust (Axum)',
     lang: 'Rust',
@@ -933,6 +995,7 @@ export const GITIGNORE_BY_STACK = {
   go: ['bin/'],
   fastapi: ['__pycache__/', '.venv/', '*.pyc'],
   'node-api': ['node_modules/', 'dist/'],
+  'python-script': ['__pycache__/', '.venv/', '*.pyc'],
   'rust-axum': ['target/'],
   unity: ['Library/', 'Temp/', 'Logs/', 'obj/', 'UserSettings/'],
   godot: ['.godot/', '*.translation'],
