@@ -1,5 +1,13 @@
 # @rbalansag/vibe-backbone-cli
 
+## 1.0.2
+
+### Patch Changes
+
+- 52fc2d9: Add plain-language setup recommendations, more starters, doctor/deploy/help commands, and save flow improvements.
+- Updated dependencies [52fc2d9]
+  - @rbalansag/vibe-backbone-rules@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes
