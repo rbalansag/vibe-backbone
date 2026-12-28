@@ -5,13 +5,15 @@ const HELP = `vibe-backbone — secure project setup for non-developers and vibe
 
 Usage:
   vibe-backbone init [name] [options]   Scaffold a new project (interactive wizard)
+  vibe-backbone save [--message "..."]  Save your work to GitHub (simple, no git knowledge needed)
   vibe-backbone sync [--force] [--dry-run]
                                    Update .cursor/rules from @rbalansag/vibe-backbone-rules
                                    without overwriting custom rules
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
   vibe-backbone --version | --help
 
-Run "vibe-backbone init --help" for init options.`;
+Run "vibe-backbone init --help" for init options.
+Run "vibe-backbone save --help" for save options.`;
 
 export async function run(argv) {
   const [command, ...rest] = argv;
@@ -29,6 +31,11 @@ export async function run(argv) {
     case 'check': {
       const { check } = await import('./commands/check.js');
       return check(rest);
+    }
+    case 'save':
+    case 'github': {
+      const { save } = await import('./commands/save.js');
+      return save(rest);
     }
     case '-h':
     case '--help':
