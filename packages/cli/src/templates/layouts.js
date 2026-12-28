@@ -132,6 +132,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }
 `,
+      'README.md': `# ${name}
+
+Starter web app built with Next.js and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+`,
     }),
   },
 
@@ -181,6 +192,17 @@ export const env = createEnvValidator(schema);
 </template>
 `,
       'tsconfig.json': JSON.stringify({ extends: './.nuxt/tsconfig.json' }, null, 2) + '\n',
+      'README.md': `# ${name}
+
+Starter web app built with Nuxt and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+`,
     }),
   },
 
@@ -303,6 +325,17 @@ export default function App() {
     </SafeAreaView>
   );
 }
+`,
+      'README.md': `# ${name}
+
+Starter mobile app built with Expo and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run start
+\`\`\`
 `,
     }),
   },
