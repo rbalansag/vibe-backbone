@@ -59,6 +59,7 @@ function parse(argv) {
       allowPositionals: true,
       options: {
         name: { type: 'string' },
+        describe: { type: 'string' },
         platform: { type: 'string' },
         stack: { type: 'string' },
         arch: { type: 'string' },
@@ -115,13 +116,17 @@ export async function init(argv) {
 
   // Step 1: describe what you want (plain language) -> recommendation
   let recommended = null;
-  const canRecommend = !yes && !values.platform && !values.stack;
+  const canRecommend = !values.platform && !values.stack;
   if (canRecommend) {
-    const idea = await p.text({
-      message: 'What do you want to build? (plain language)',
-      placeholder: 'Example: a mobile app for booking appointments',
-    });
-    if (p.isCancel(idea)) cancelled();
+    let idea = values.describe;
+    if (!idea && !yes) {
+      const answer = await p.text({
+        message: 'What do you want to build? (plain language)',
+        placeholder: 'Example: a mobile app for booking appointments',
+      });
+      if (p.isCancel(answer)) cancelled();
+      idea = String(answer || '');
+    }
     if (String(idea || '').trim()) {
       recommended = recommendSetup(String(idea));
       const summary = [
@@ -130,10 +135,14 @@ export async function init(argv) {
         `Design: ${(DESIGN[recommended.platform].find((d) => d.value === recommended.design) || {}).label || recommended.design}`,
         `Why: ${recommended.reason}`,
       ].join('\n');
-      p.note(summary, 'Best setup for this project');
-      const useIt = await p.confirm({ message: 'Use this setup?', initialValue: true });
-      if (p.isCancel(useIt)) cancelled();
-      if (!useIt) recommended = null;
+      if (!yes) {
+        p.note(summary, 'Best setup for this project');
+        const useIt = await p.confirm({ message: 'Use this setup?', initialValue: true });
+        if (p.isCancel(useIt)) cancelled();
+        if (!useIt) recommended = null;
+      } else {
+        p.log.info(summary);
+      }
     }
   }
 
