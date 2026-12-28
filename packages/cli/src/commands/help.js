@@ -18,6 +18,7 @@ What to do:
 Other commands:
   npx @rbalansag/vibe-backbone-cli check         Check guardrail files
   npx @rbalansag/vibe-backbone-cli sync          Fix guardrail files
+  npx @rbalansag/vibe-backbone-cli deploy        Show how to put your project online
   npx @rbalansag/vibe-backbone-cli release-note  Create a version note
 `);
 }

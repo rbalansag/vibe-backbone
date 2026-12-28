@@ -12,6 +12,7 @@ Usage:
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
   vibe-backbone doctor                  Check if your project looks healthy
   vibe-backbone release-note            Create a simple release note
+  vibe-backbone deploy                  Show simple steps to put your project online
   vibe-backbone help                    Show simple next steps
   vibe-backbone --version | --help
 
@@ -42,6 +43,10 @@ export async function run(argv) {
     case 'release-note': {
       const { releaseNote } = await import('./commands/release-note.js');
       return releaseNote(rest);
+    }
+    case 'deploy': {
+      const { deploy } = await import('./commands/deploy.js');
+      return deploy(rest);
     }
     case 'save':
     case 'github': {
