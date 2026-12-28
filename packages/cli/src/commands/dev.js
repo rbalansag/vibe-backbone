@@ -10,6 +10,7 @@ import { quickQualityCheck } from '../lib/quality.js';
 import { loadConfig } from '../lib/config.js';
 import { wantsJson, printResult } from '../lib/output.js';
 import { ensureVbDir, vbPath } from '../lib/project-state.js';
+import { setWorkerPid, readPids } from '../lib/processes.js';
 import { spawn as spawnProc } from 'node:child_process';
 
 function detectRun(cwd, config) {
@@ -93,7 +94,11 @@ export async function dev(argv) {
     }
   });
 
-  if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid } });
+  await ensureVbDir(cwd);
+  await setWorkerPid(cwd, 'supervisor', { pid: process.pid, kind: 'dev', log: vbPath(cwd, 'logs', 'dev.log') });
+  if (appProc?.pid) await setWorkerPid(cwd, 'app', { pid: appProc.pid, kind: 'app', command: run?.name });
+  await writeStatus(cwd, { state: 'running', mode: 'dev', workers: { supervisor: { pid: process.pid, state: 'running' }, app: appProc?.pid ? { pid: appProc.pid, state: 'running', command: run?.name } : { state: 'not_started' } } });
+  if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid, workers: (await readPids(cwd)).workers, next: [{ label: 'Stop', command: 'vb stop' }] } });
   else {
     console.log(`VibeBackbone dev running.${run ? ` App: ${run.name}` : ' No app command detected.'}`);
     console.log('Watching files for index updates. Press Ctrl+C to stop.');
@@ -102,7 +107,8 @@ export async function dev(argv) {
   const shutdown = async () => {
     stopWatch();
     if (appProc && !appProc.killed) appProc.kill('SIGTERM');
-    await writeStatus(cwd, { state: 'stopped', mode: 'dev' }).catch(() => {});
+    await writeStatus(cwd, { state: 'stopped', mode: 'dev', workers: {} }).catch(() => {});
+    try { const { writePids } = await import('../lib/processes.js'); await writePids(cwd, { workers: {} }); } catch {}
     process.exit(0);
   };
   process.on('SIGINT', shutdown);

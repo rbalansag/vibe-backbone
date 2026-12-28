@@ -6,6 +6,7 @@ const HELP = `vibe-backbone (vb) — secure project setup for non-developers and
 Do it now:
   vb start                     Check and fix project automatically
   vb run                       Run your project
+  vb stop                      Stop background workers
   vb fix                       Apply safe fixes
   vb adopt                     Add VibeBackbone to an existing project
   vb new [name]                Create a new project
@@ -29,6 +30,7 @@ All commands:
   vibe-backbone dev [--once] [--json]
   vibe-backbone quality [--json]
   vibe-backbone build [--background] [--json]
+  vibe-backbone stop [--json]
   vibe-backbone release-note
   vibe-backbone deploy
   vibe-backbone stacks [--json]
@@ -119,6 +121,10 @@ export async function run(argv) {
     case 'build': {
       const { build } = await import('./commands/build.js');
       return build(rest);
+    }
+    case 'stop': {
+      const { stop } = await import('./commands/stop.js');
+      return stop(rest);
     }
     case 'save':
     case 'github': {
