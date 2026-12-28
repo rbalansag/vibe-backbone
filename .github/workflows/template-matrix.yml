@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: contains('python-script fastapi pygame', matrix.stack)
         with:
           python-version: '3.12'
