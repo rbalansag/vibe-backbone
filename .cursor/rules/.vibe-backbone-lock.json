@@ -1,0 +1,9 @@
+{
+  "files": {
+    "01-scaffolding.mdc": "098c666be6949b27e88f2e8f9dd0bffbdcdd0d50669820aa4bb13d92e0742c1f",
+    "02-security-env.mdc": "a4ed8155cfab250ed820b712dedd5b54d38fc35c696d762d09386564a2dda412",
+    "03-design-system.mdc": "f36c1b972f4a6f7b5cbf98a71a9764b9720ea8b57f8d1087cef1f1d1063c9225",
+    "04-domain.mdc": "277ff116b6802d663a512d1752b494ebafceda33eb3f88eb97b599d5f4020000",
+    "05-telemetry.mdc": "14770039b8784e34cdd8e6b2703406ec567e7d2d9282fbe033ea400524c70dcd"
+  }
+}
