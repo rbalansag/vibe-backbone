@@ -9,6 +9,7 @@ Status: mixed — code-side MVP aligned; external blockers remain.
 | Quality gates detail | CODE-SIDE MVP / BLOCKED external tool validation | `docs/QUALITY_GATES_PLAN.md` |
 | Folder structure + indexing/RAG | CODE-SIDE MVP / BLOCKED deeper migration+embeddings validation | `docs/FOLDER_STRUCTURE_AND_INDEXING_PLAN.md` |
 | Advanced systems track (build-your-own-x, opt-in) | CODE-SIDE MVP (opt-in) / BLOCKED external toolchains | `docs/ADVANCED_SYSTEMS_TRACK_PLAN.md` |
+| No-LLM / lightweight improvements | PLANNED | `docs/NO_LLM_LIGHT_PLAN.md` |
 
 ## Implemented in this pass
 - JSON envelope for init/save/help + agent command cards (`docs/AGENT_COMMANDS.md`).
