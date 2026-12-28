@@ -1,6 +1,6 @@
 import path from 'node:path';
 import fs from 'fs-extra';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 
 const SECRET_PATTERNS = [
   /AKIA[0-9A-Z]{16}/,
@@ -9,9 +9,15 @@ const SECRET_PATTERNS = [
   /sk-[A-Za-z0-9]{20,}/,
 ];
 
+function hasCmd(cmd) {
+  const r = spawnSync('sh', ['-lc', `command -v ${cmd}`], { stdio: 'ignore' });
+  return r.status === 0;
+}
+
 export async function quickQualityCheck(cwd, { full = false } = {}) {
   const issues = [];
   const warnings = [];
+  const tools = { gitleaks: hasCmd('gitleaks'), semgrep: hasCmd('semgrep'), trivy: hasCmd('trivy') };
   // secret scan (lightweight)
   const candidates = ['.env', '.env.local'];
   for (const f of candidates) {
@@ -22,7 +28,7 @@ export async function quickQualityCheck(cwd, { full = false } = {}) {
     }
   }
   // scan tracked-like source files for obvious secrets
-  const scanDirs = ['src', 'app', 'game', 'public'].filter(async () => true);
+  const scanDirs = ['src', 'app', 'game', 'public'];
   for (const d of scanDirs) {
     const dir = path.join(cwd, d);
     if (!(await fs.pathExists(dir))) continue;
@@ -36,8 +42,25 @@ export async function quickQualityCheck(cwd, { full = false } = {}) {
     }
   }
 
-  // optional heavier scripts
+  // optional external tools / heavier scripts
   if (full) {
+    if (tools.gitleaks) {
+      const r = spawnSync('gitleaks', ['detect', '--no-git', '--source', '.', '--exit-code', '1'], { cwd, stdio: 'ignore', timeout: 120000 });
+      if (r.status === 1) issues.push('Gitleaks found possible secrets.');
+    } else {
+      warnings.push('Gitleaks not installed (secret scan limited to basic patterns).');
+    }
+    if (tools.semgrep) {
+      const r = spawnSync('semgrep', ['--config', 'p/default', '--quiet', '--error'], { cwd, stdio: 'ignore', timeout: 180000 });
+      if (r.status === 1) issues.push('Semgrep found potential issues.');
+    } else {
+      warnings.push('Semgrep not installed (SAST skipped).');
+    }
+    if (tools.trivy && await fs.pathExists(path.join(cwd, 'package-lock.json'))) {
+      const r = spawnSync('trivy', ['fs', '--scanners', 'vuln', '--exit-code', '1', '--severity', 'HIGH,CRITICAL', '.'], { cwd, stdio: 'ignore', timeout: 180000 });
+      if (r.status === 1) issues.push('Trivy found high/critical vulnerabilities.');
+    }
+
     const pkgPath = path.join(cwd, 'package.json');
     if (await fs.pathExists(pkgPath)) {
       const pkg = await fs.readJson(pkgPath).catch(() => ({}));
@@ -49,5 +72,5 @@ export async function quickQualityCheck(cwd, { full = false } = {}) {
       }
     }
   }
-  return { ok: issues.length === 0, issues, warnings };
+  return { ok: issues.length === 0, issues, warnings, tools };
 }

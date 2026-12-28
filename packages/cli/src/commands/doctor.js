@@ -9,6 +9,7 @@ import { readSkills } from '../lib/skills.js';
 import { loadIndex } from '../lib/indexer.js';
 import { writeStatus } from '../lib/project-state.js';
 import { wantsJson, printResult } from '../lib/output.js';
+import { readFile } from 'node:fs/promises';
 
 const HELP = `Usage: vibe-backbone doctor [--json] [--fix]
 
@@ -115,6 +116,15 @@ export async function doctor(argv) {
   const index = await loadIndex(cwd);
   if (index?.counts) ok(`Project index ready (${index.counts.files} files).`);
   else warn('Project index missing.', 'vb index');
+
+  try {
+    const cliPkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+    if (config.vibeBackboneVersion && config.vibeBackboneVersion !== cliPkg.version) {
+      warn(`Project was created with VibeBackbone ${config.vibeBackboneVersion}, current CLI is ${cliPkg.version}.`, 'vb up');
+    } else {
+      ok(`VibeBackbone version: ${cliPkg.version}.`);
+    }
+  } catch {}
 
   if (await fs.pathExists(path.join(cwd, 'package.json'))) {
     if (await fs.pathExists(path.join(cwd, 'node_modules'))) ok('Dependencies installed (node_modules found).');
