@@ -61,6 +61,12 @@ npx @rbalansag/vibe-backbone-cli doctor
 npx @rbalansag/vibe-backbone-cli save
 ```
 
+Need help anytime:
+
+```bash
+npx @rbalansag/vibe-backbone-cli help
+```
+
 ## The CLI
 
 ```bash
