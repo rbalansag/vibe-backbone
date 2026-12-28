@@ -131,8 +131,7 @@ Not auto-applied:
 See [docs/STACKS.md](docs/STACKS.md) for supported stacks and MVP/Production options.
 
 Supported now includes web (Next.js, Nuxt, static), backend/scripts (FastAPI, Python script, Node API/script, Go, Rust Axum), mobile (Expo, Flutter, SwiftUI, Compose), game (Unity, Godot, WebGPU/Three.js, pygame), and opt-in advanced systems starters (C/CMake, Rust CLI, Verilog, OS barebones).
-
-Advanced/build-your-own-x map: `vb stacks --advanced` and [docs/BUILD_YOUR_OWN_X_MAP.md](docs/BUILD_YOUR_OWN_X_MAP.md). Missing system tools are reported with install commands; install is opt-in with `vb doctor --install-tools`.
+ Missing system tools are reported with install commands; install is opt-in with `vb doctor --install-tools`.
 
 ## Recipes
 

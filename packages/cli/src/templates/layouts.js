@@ -8,7 +8,7 @@ export const PLATFORMS = {
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
   backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script', 'node-script'] },
   game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu', 'pygame'] },
-  systems: { label: 'Advanced Systems (build-your-own-x)', stacks: ['c-cli', 'cpp-cmake', 'rust-cli', 'verilog', 'os-barebones'] },
+  systems: { label: 'Advanced Systems (opt-in)', stacks: ['c-cli', 'cpp-cmake', 'rust-cli', 'verilog', 'os-barebones'] },
 };
 
 export const ARCHITECTURES = {

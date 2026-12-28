@@ -13,11 +13,11 @@ export async function stacks(argv = []) {
   const result = makeResult({
     command: 'stacks',
     state: 'ready',
-    summary: showAdvanced ? 'Stacks and advanced build-your-own-x map listed.' : 'Stacks listed.',
+    summary: showAdvanced ? 'Stacks and advanced systems map listed.' : 'Stacks listed.',
     items,
     advanced: showAdvanced ? BUILD_YOUR_OWN_X : undefined,
     next: [{ label: 'Create a project', command: 'vb new my-app' }],
-    learn: [{ title: 'Build-your-own-x map', doc: 'docs/BUILD_YOUR_OWN_X_MAP.md' }],
+    learn: [{ title: 'Stacks guide', doc: 'docs/STACKS.md' }],
   });
   if (json) { printResult({ json: true, data: result }); return; }
   console.log('VibeBackbone stacks (MVP / Production options available)\n');
@@ -36,8 +36,8 @@ export async function stacks(argv = []) {
   if (showAdvanced) {
     console.log('\nAdvanced / Build-Your-Own-X map:');
     for (const item of BUILD_YOUR_OWN_X) console.log(`- ${item.category}: ${item.status} (${item.stacks.join(', ')})`);
-    console.log('\nDetails: docs/BUILD_YOUR_OWN_X_MAP.md');
+    console.log('\nDetails: docs/STACKS.md');
   } else {
-    console.log('Advanced systems track: vb stacks --advanced');
+    console.log('Advanced systems starters: vb stacks --advanced');
   }
 }
