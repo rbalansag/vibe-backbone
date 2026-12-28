@@ -20,7 +20,7 @@
     "release": "npm run build && if [ -n \"$NODE_AUTH_TOKEN\" ]; then changeset publish; else echo \"NPM_TOKEN not set; skipping publish.\"; fi"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.9",
+    "@changesets/cli": "^3.2.0",
     "fs-extra": "^11.2.0"
   }
 }
