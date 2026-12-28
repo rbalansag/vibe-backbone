@@ -13,6 +13,7 @@ export function vbPath(cwd, ...parts) {
 export async function ensureVbDir(cwd) {
   await fs.ensureDir(vbPath(cwd));
   await fs.ensureDir(vbPath(cwd, INDEX_DIR));
+  await fs.ensureDir(vbPath(cwd, 'logs'));
 }
 
 export async function readJsonFile(file, fallback = null) {

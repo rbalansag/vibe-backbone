@@ -77,18 +77,19 @@ export async function dev(argv) {
   const stopWatch = watchProject(cwd, async (files) => {
     await buildIndex(cwd);
     const quality = await quickQualityCheck(cwd).catch(() => ({ ok: true, issues: [], warnings: [] }));
-    await writeStatus(cwd, { state: quality.ok ? 'running' : 'needs_fix', mode: 'dev', lastChange: { files: files.slice(0, 10), at: new Date().toISOString() }, quality: { ok: quality.ok, issues: quality.issues } });
+    await writeStatus(cwd, { state: quality.ok ? 'running' : 'needs_fix', mode: 'dev', workers: { app: !!run, index: true, quality: true, build: !!buildCmd }, lastChange: { files: files.slice(0, 10), at: new Date().toISOString() }, quality: { ok: quality.ok, issues: quality.issues } });
     if (buildCmd && quality.ok && !buildRunning) {
       buildRunning = true;
       await ensureVbDir(cwd);
-      const out = fs.openSync(vbPath(cwd, 'build.log'), 'a');
+      const logFile = vbPath(cwd, 'logs', 'build.log');
+      const out = fs.openSync(logFile, 'a');
       const child = spawn(buildCmd.cmd, buildCmd.args, { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
       child.on('exit', async (code) => {
         buildRunning = false;
-        await writeStatus(cwd, { build: { status: code === 0 ? 'ready' : 'failed', command: buildCmd.name, finishedAt: new Date().toISOString() } }).catch(() => {});
+        await writeStatus(cwd, { build: { status: code === 0 ? 'ready' : 'failed', command: buildCmd.name, log: logFile, finishedAt: new Date().toISOString() } }).catch(() => {});
       });
       child.unref();
-      await writeStatus(cwd, { build: { status: 'building', command: buildCmd.name, startedAt: new Date().toISOString() } }).catch(() => {});
+      await writeStatus(cwd, { build: { status: 'building', command: buildCmd.name, log: logFile, startedAt: new Date().toISOString() } }).catch(() => {});
     }
   });
 

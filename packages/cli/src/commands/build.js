@@ -27,7 +27,7 @@ export async function build(argv) {
   const run = detectBuild(cwd);
   if (!run) { const data = { ok: false, command: 'build', state: 'no_build', message: 'No build command detected.' }; printResult({ json: wantsJson(argv), data, text: data.message }); process.exitCode = 1; return; }
   await ensureVbDir(cwd);
-  const logFile = vbPath(cwd, 'build.log');
+  const logFile = vbPath(cwd, 'logs', 'build.log');
   await writeStatus(cwd, { state: 'building', build: { status: 'building', command: run.name, startedAt: new Date().toISOString() } });
   if (values.background) {
     const out = fs.openSync(logFile, 'a');
