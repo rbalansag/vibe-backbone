@@ -70,6 +70,30 @@ export async function deploy(argv) {
       '3. Set build/start command: go run ./cmd/server (or build a binary).',
       '4. Add your .env values in the host settings.',
     ];
+  } else if (await has('Cargo.toml')) {
+    target = 'Rust project';
+    steps = [
+      '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
+      '2. Use a host that supports Rust (Render, Railway, Fly.io).',
+      '3. Build/start with: cargo run (or build a release binary).',
+      '4. Add your .env values in the host settings.',
+    ];
+  } else if (deps.typescript || await has('tsconfig.json')) {
+    target = 'Node.js project';
+    steps = [
+      '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
+      '2. Use a Node host (Render, Railway, Fly.io).',
+      '3. Build/start with your package.json scripts (usually npm run build && npm run start).',
+      '4. Add your .env values in the host settings.',
+    ];
+  } else if (await has('pubspec.yaml')) {
+    target = 'Flutter app';
+    steps = [
+      '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
+      '2. For web: run flutter build web and host the build/web folder.',
+      '3. For mobile: use App Store / Play Store release steps.',
+      '4. Add your config values before building.',
+    ];
   } else {
     steps = [
       '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
