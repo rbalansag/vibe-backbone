@@ -6,6 +6,7 @@ import { CliError } from '../lib/errors.js';
 import { buildIndex } from '../lib/indexer.js';
 import { watchProject } from '../lib/watcher.js';
 import { writeStatus } from '../lib/project-state.js';
+import { quickQualityCheck } from '../lib/quality.js';
 import { loadConfig } from '../lib/config.js';
 import { wantsJson, printResult } from '../lib/output.js';
 
@@ -61,7 +62,8 @@ export async function dev(argv) {
 
   const stopWatch = watchProject(cwd, async (files) => {
     await buildIndex(cwd);
-    await writeStatus(cwd, { state: 'running', mode: 'dev', lastChange: { files: files.slice(0, 10), at: new Date().toISOString() } });
+    const quality = await quickQualityCheck(cwd).catch(() => ({ ok: true, issues: [], warnings: [] }));
+    await writeStatus(cwd, { state: quality.ok ? 'running' : 'needs_fix', mode: 'dev', lastChange: { files: files.slice(0, 10), at: new Date().toISOString() }, quality: { ok: quality.ok, issues: quality.issues } });
   });
 
   if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid } });
