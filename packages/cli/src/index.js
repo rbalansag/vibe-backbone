@@ -11,6 +11,7 @@ Do it now:
   vb adopt                     Add VibeBackbone to an existing project
   vb new [name]                Create a new project
   vb save                      Save your work to GitHub
+  vb tools                     See/install tools needed for this project
 
 All commands:
   vibe-backbone start [--dry-run] [--json]
@@ -31,6 +32,7 @@ All commands:
   vibe-backbone quality [--json]
   vibe-backbone build [--background] [--json]
   vibe-backbone stop [--json]
+  vibe-backbone tools [--install] [--gates] [--json]
   vibe-backbone release-note
   vibe-backbone deploy
   vibe-backbone stacks [--json]
@@ -88,6 +90,10 @@ export async function run(argv) {
     case 'deploy': {
       const { deploy } = await import('./commands/deploy.js');
       return deploy(rest);
+    }
+    case 'tools': {
+      const { tools } = await import('./commands/tools.js');
+      return tools(rest);
     }
     case 'update':
     case 'up': {

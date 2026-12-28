@@ -61,19 +61,19 @@ export async function runGates(cwd, { level = 'fast' } = {}) {
   ];
   for (const t of toolGates) {
     if (t.minLevel === 'ready' && level === 'fast') { add({ gate: t.name, status: 'skipped', issues: [], reason: 'runs in ready level' }); continue; }
-    if (!hasCmd(t.cmd)) { add({ gate: t.name, status: 'skipped', issues: [], reason: `${t.cmd} not installed` }); continue; }
+    if (!hasCmd(t.cmd)) { add({ gate: t.name, status: 'skipped', issues: [], reason: `${t.cmd} not installed (install only if needed: vb tools --install --gates)` }); continue; }
     const r = runCmd(t.cmd, t.args, cwd, timeout);
     add({ gate: t.name, status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? [`${t.name} found issues.`] : [] });
   }
 
   // trivy/osv/npm audit (deps) on ready
   if (level !== 'fast') {
-    if (!hasCmd('trivy')) add({ gate: 'trivy', status: 'skipped', issues: [], reason: 'trivy not installed' });
+    if (!hasCmd('trivy')) add({ gate: 'trivy', status: 'skipped', issues: [], reason: 'trivy not installed (install only if needed: vb tools --install --gates)' });
     else if (await fs.pathExists(path.join(cwd, 'package-lock.json')) || await fs.pathExists(path.join(cwd, 'requirements.txt'))) {
       const r = runCmd('trivy', ['fs', '--scanners', 'vuln', '--exit-code', '1', '--severity', 'HIGH,CRITICAL', '.'], cwd, timeout);
       add({ gate: 'trivy', status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? ['Trivy found high/critical vulnerabilities.'] : [] });
     }
-    if (!hasCmd('osv-scanner')) add({ gate: 'osv-scanner', status: 'skipped', issues: [], reason: 'osv-scanner not installed' });
+    if (!hasCmd('osv-scanner')) add({ gate: 'osv-scanner', status: 'skipped', issues: [], reason: 'osv-scanner not installed (install only if needed: vb tools --install --gates)' });
     else {
       const r = runCmd('osv-scanner', ['-r', '.'], cwd, timeout);
       add({ gate: 'osv-scanner', status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? ['osv-scanner found vulnerabilities.'] : [] });

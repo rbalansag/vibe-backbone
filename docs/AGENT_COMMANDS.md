@@ -28,13 +28,16 @@ vb index --json
 ```bash
 vb run --once --json
 vb quality --json
+vb quality --install-tools --json
 vb build --json
 vb stop --json
 ```
 
-## Status
+## Status / tools
 ```bash
 vb status --json
+vb tools --json
+vb tools --install --gates --json
 cat .vibe-backbone/status.json
 ```
 
