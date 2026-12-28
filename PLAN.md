@@ -53,7 +53,7 @@ A person describes what they want to build in plain language. VibeBackbone picks
 - [x] Generate working starter projects for supported stacks (not only rules). Done: nextjs, fastapi, expo, nuxt, go, flutter, swiftui, kotlin-compose, rust-axum, unity, godot, webgpu.
 - [ ] Add security baseline per stack (env, secrets, auth defaults, dependency checks).
 - [x] Add project health check command (rules, env, git, tests/build basics) (`doctor`).
-- [ ] Add guided “publish/deploy” flow for common targets.
+- [~] Add guided “publish/deploy” flow for common targets. First slice: `release-note` command.
 
 ## Checklist (next actions)
 

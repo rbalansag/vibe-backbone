@@ -11,6 +11,7 @@ Usage:
                                    without overwriting custom rules
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
   vibe-backbone doctor                  Check if your project looks healthy
+  vibe-backbone release-note            Create a simple release note
   vibe-backbone --version | --help
 
 Run "vibe-backbone init --help" for init options.
@@ -36,6 +37,10 @@ export async function run(argv) {
     case 'doctor': {
       const { doctor } = await import('./commands/doctor.js');
       return doctor(rest);
+    }
+    case 'release-note': {
+      const { releaseNote } = await import('./commands/release-note.js');
+      return releaseNote(rest);
     }
     case 'save':
     case 'github': {
