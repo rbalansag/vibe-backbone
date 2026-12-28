@@ -35,7 +35,7 @@ A person describes what they want to build in plain language. VibeBackbone picks
 - [x] Rename project to VibeBackbone.
 - [x] Update goal/description.
 - [x] Add `vibe-backbone save` for non-developer GitHub save/push flow (first version).
-- [ ] Add clear plain-English docs for install, setup, and save.
+- [x] Add clear plain-English docs for install, setup, and save.
 - [x] Add CI workflow (`.github/workflows/ci.yml`) and release workflow (`.github/workflows/release.yml`).
 - [x] Add Changesets config (`.changeset/`) for package releases.
 - [ ] Add tests for CLI commands and rule sync/check behavior.
@@ -63,5 +63,5 @@ A person describes what they want to build in plain language. VibeBackbone picks
 - [ ] Commit and push `save` feature.
 - [ ] Add CI workflow file.
 - [ ] Add release workflow file.
-- [x] Add basic tests.
+- [x] Add basic tests (including smoke test).
 - [ ] Run build and rule checks.

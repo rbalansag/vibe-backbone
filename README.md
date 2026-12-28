@@ -38,6 +38,29 @@ npx @rbalansag/vibe-backbone-cli save
 npx @rbalansag/vibe-backbone-cli save --message "my first version"
 ```
 
+## Quick start (non-developer)
+
+1. Install Node.js 20+.
+2. Run the setup command:
+
+```bash
+npx @rbalansag/vibe-backbone-cli init my-app
+```
+
+3. When it asks, describe what you want to build in plain language. VibeBackbone will recommend a setup.
+4. Go into your project and check it:
+
+```bash
+cd my-app
+npx @rbalansag/vibe-backbone-cli doctor
+```
+
+5. Save your work to GitHub:
+
+```bash
+npx @rbalansag/vibe-backbone-cli save
+```
+
 ## The CLI
 
 ```bash
