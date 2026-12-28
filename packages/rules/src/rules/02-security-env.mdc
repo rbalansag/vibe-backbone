@@ -8,7 +8,7 @@ alwaysApply: true
 
 ## Secrets & environment
 - Never hardcode secrets, tokens, keys, or connection strings. Never commit `.env` files; keep `.env.example` current.
-- All configuration is read in ONE env module and validated at boot (Zod via `@rbalansag/sdk` `createEnvValidator`, pydantic-settings, or the stack equivalent). The process must fail fast with a human-readable list of missing or invalid variables.
+- All configuration is read in ONE env module and validated at boot (Zod via `@rbalansag/vibe-backbone-sdk` `createEnvValidator`, pydantic-settings, or the stack equivalent). The process must fail fast with a human-readable list of missing or invalid variables.
 - Do not read `process.env` / `os.Getenv` / `Platform.environment` anywhere except the env module. Import the typed config instead.
 - Only variables with the framework's public prefix (`NEXT_PUBLIC_`, `EXPO_PUBLIC_`, `VITE_`) may reach client bundles. Anything else is server-only.
 - Never log secrets, tokens, passwords, or full request bodies. Redact by key name.

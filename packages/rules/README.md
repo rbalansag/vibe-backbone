@@ -1,4 +1,4 @@
-# @rbalansag/rules
+# @rbalansag/vibe-backbone-rules
 
 MDC guardrail rules, domain overlays, and `AGENTS.md` / `llms.txt` templates.
 
@@ -8,4 +8,4 @@ MDC guardrail rules, domain overlays, and `AGENTS.md` / `llms.txt` templates.
 - `manifest.json` — slugs, descriptions, globs, content hashes
 
 Build: `npm run build` (runs `scripts/compile-rules.js`).
-Use `@rbalansag/cli` to install and sync these into a project.
+Use `@rbalansag/vibe-backbone-cli` to install and sync these into a project.

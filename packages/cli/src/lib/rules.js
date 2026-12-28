@@ -4,8 +4,8 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import { CliError } from './errors.js';
 
-const LOCK_FILE = '.mega-rag-lock.json';
-const RULES_PKG = '@rbalansag/rules';
+const LOCK_FILE = '.vibe-backbone-lock.json';
+const RULES_PKG = '@rbalansag/vibe-backbone-rules';
 
 export const normalize = (s) => s.replace(/\r\n/g, '\n');
 export const hash = (s) => createHash('sha256').update(s).digest('hex');
@@ -46,7 +46,7 @@ export function selectFiles(manifest, config) {
     const entry = manifest.domains.find((x) => x.slug === d);
     if (!entry) {
       const known = manifest.domains.map((x) => x.slug).join(', ');
-      throw new CliError(`Unknown domain overlay "${d}" in ${'mega-rag.config.json'}. Available: ${known}`);
+      throw new CliError(`Unknown domain overlay "${d}" in ${'vibe-backbone.config.json'}. Available: ${known}`);
     }
     return { slug: `domain-${d}`, target: `domain-${entry.file}`, source: `domains/${entry.file}` };
   });

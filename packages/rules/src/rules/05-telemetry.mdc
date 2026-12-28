@@ -13,7 +13,7 @@ Every event is the tuple `(actorId, eventName, properties, userTraits)`:
 - `properties`: flat-ish JSON describing this event only. Versioned by `schemaVersion`.
 - `userTraits`: slow-changing attributes of the actor (plan, locale, platform, app version).
 
-Build events with `trackTelemetryEvent` from `@rbalansag/sdk` so they are validated and stamped with `eventId`, `timestamp`, and `schemaVersion`.
+Build events with `trackTelemetryEvent` from `@rbalansag/vibe-backbone-sdk` so they are validated and stamped with `eventId`, `timestamp`, and `schemaVersion`.
 
 ## Rules
 - No PII or secrets in `properties` or `userTraits`. Hash or omit.

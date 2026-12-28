@@ -1,12 +1,12 @@
-# @rbalansag/cli
+# @rbalansag/vibe-backbone-cli
 
-Interactive scaffolding engine for Mega RAG.
+Interactive scaffolding engine for VibeBackbone.
 
 ```bash
-npx @rbalansag/cli init my-app          # wizard
-npx @rbalansag/cli init my-app --platform backend --stack go --arch layered --domain logistics --docker --yes
-npx @rbalansag/cli sync                 # refresh .cursor/rules from @rbalansag/rules
-npx @rbalansag/cli check --ci           # fail on missing/drifted rules (use in CI)
+npx @rbalansag/vibe-backbone-cli init my-app          # wizard
+npx @rbalansag/vibe-backbone-cli init my-app --platform backend --stack go --arch layered --domain logistics --docker --yes
+npx @rbalansag/vibe-backbone-cli sync                 # refresh .cursor/rules from @rbalansag/vibe-backbone-rules
+npx @rbalansag/vibe-backbone-cli check --ci           # fail on missing/drifted rules (use in CI)
 ```
 
 Packages are published to GitHub Packages. Consumers need:
@@ -18,11 +18,11 @@ Packages are published to GitHub Packages. Consumers need:
 ```
 
 ## How sync stays non-destructive
-- Only rules listed by `@rbalansag/rules` (plus selected `domain-*.mdc` overlays) are managed. Your own `.mdc` files are never touched.
-- `.cursor/rules/.mega-rag-lock.json` records the hash of each managed file as installed. `sync` updates a file only if you haven't edited it; edited files are skipped (use `--force` to reset).
-- To own a managed rule, add its slug to `rules.exclude` in `mega-rag.config.json`.
+- Only rules listed by `@rbalansag/vibe-backbone-rules` (plus selected `domain-*.mdc` overlays) are managed. Your own `.mdc` files are never touched.
+- `.cursor/rules/.vibe-backbone-lock.json` records the hash of each managed file as installed. `sync` updates a file only if you haven't edited it; edited files are skipped (use `--force` to reset).
+- To own a managed rule, add its slug to `rules.exclude` in `vibe-backbone.config.json`.
 
-## mega-rag.config.json
+## vibe-backbone.config.json
 ```json
 {
   "version": 1,

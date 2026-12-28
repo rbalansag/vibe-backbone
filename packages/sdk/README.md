@@ -1,10 +1,10 @@
-# @rbalansag/sdk
+# @rbalansag/vibe-backbone-sdk
 
-Runtime helpers for Mega RAG projects.
+Runtime helpers for VibeBackbone projects.
 
 ```ts
 import { z } from "zod";
-import { createEnvValidator, trackTelemetryEvent, getPromptContext } from "@rbalansag/sdk";
+import { createEnvValidator, trackTelemetryEvent, getPromptContext } from "@rbalansag/vibe-backbone-sdk";
 
 // Validates process.env at boot; prints missing variables and exits on failure.
 export const env = createEnvValidator(z.object({ DATABASE_URL: z.string().url() }));
@@ -23,4 +23,4 @@ const system = getPromptContext("e-commerce");
 
 For mobile/game clients use `createTelemetryQueue({ send, storage })` for offline-first batching.
 
-Subpath exports: `@rbalansag/sdk/env`, `/telemetry`, `/prompt`.
+Subpath exports: `@rbalansag/vibe-backbone-sdk/env`, `/telemetry`, `/prompt`.

@@ -1,9 +1,9 @@
 {
-  "name": "mega-rag",
+  "name": "vibe-backbone",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Universal developer & AI scaffolding engine: MDC guardrails, CLI wizard, and runtime SDK.",
+  "description": "Main starting point for building software with AI: picks a tech stack, scaffolds projects, and enforces security and structure rules.",
   "license": "MIT",
   "workspaces": [
     "packages/*"
@@ -13,8 +13,8 @@
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "rules:sync": "node packages/cli/bin/mega-rag.js sync",
-    "rules:check": "node packages/cli/bin/mega-rag.js check --ci",
+    "rules:sync": "node packages/cli/bin/vibe-backbone.js sync",
+    "rules:check": "node packages/cli/bin/vibe-backbone.js check --ci",
     "change": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only",
     "release": "npm run build && changeset publish"
