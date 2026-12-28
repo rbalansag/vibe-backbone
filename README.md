@@ -47,7 +47,7 @@ npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom 
 npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules
 ```
 
-Current wizard steps: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**. Planned next step: let the tool recommend the best stack from a plain-language project description, so the user does not have to choose.
+Wizard flow: first describe what you want to build in plain language. VibeBackbone recommends a setup (platform, stack, structure, design) and explains why. You can accept it or choose manually. Manual choices: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.
 Every prompt can be skipped with a flag (see `vibe-backbone init --help`), e.g.:
 
 ```bash
