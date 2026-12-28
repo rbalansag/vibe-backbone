@@ -51,18 +51,14 @@ export async function check(argv) {
   });
   await writeStatus(cwd, { state: result.state, check: { ok, issues: problems.length, checkedAt: new Date().toISOString() } }).catch(() => {});
 
+  const text = ok
+    ? 'Guardrails in sync: VIBEBACKBONE.md is up to date.'
+    : [...problems.map(p => values.ci ? `::error file=${p.file}::${p.msg}` : `✖ ${p.msg}`), '', `${problems.length} guardrail problem(s) found.`].join('\n');
   if (json) {
     await emitResult({ cwd, json: true, command: 'check', result });
-    if (!ok) process.exitCode = 1;
-    return;
+  } else {
+    const { printResult } = await import('../lib/output.js');
+    printResult({ json: false, data: result, text });
   }
-  if (ok) {
-    console.log(`Guardrails in sync: VIBEBACKBONE.md is up to date.`);
-    console.log('Next step: vb run');
-    return;
-  }
-  for (const p of problems) console.error(values.ci ? `::error file=${p.file}::${p.msg}` : `✖ ${p.msg}`);
-  console.error(`\n${problems.length} guardrail problem(s) found.`);
-  console.error('Next step: vb fix');
-  process.exitCode = 1;
+  if (!ok) process.exitCode = 1;
 }

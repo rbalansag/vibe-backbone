@@ -14,6 +14,7 @@ export async function stop(argv) {
   const stopped = await stopWorkers(cwd);
   await writeStatus(cwd, { state: 'stopped', workers: {} }).catch(() => {});
   const result = makeResult({ command: 'stop', state: 'ready', summary: 'Background workers stopped.', actions: stopped.map(s => ({ id: 'stop', status: s.status, detail: `${s.name}: ${s.status}` })), next: [{ label: 'Start project', command: 'vb start' }] });
+  const text = ['Background workers stopped.', ...stopped.map(s => `- ${s.name}: ${s.status}`)].join('\n');
   if (wantsJson(argv)) await emitResult({ cwd, json: true, command: 'stop', result });
-  else { console.log('Background workers stopped.'); for (const s of stopped) console.log(`- ${s.name}: ${s.status}`); }
+  else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
 }

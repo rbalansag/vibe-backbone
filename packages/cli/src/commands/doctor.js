@@ -53,7 +53,7 @@ export async function doctor(argv) {
     const result = makeResult({ ok: false, command: 'doctor', state: 'blocked', summary: String(e.message), issues: [{ code: 'CONFIG_MISSING', message: String(e.message), safeFix: false }], warnings, actions: [{ id: 'vb adopt', status: 'suggested', detail: 'Run: vb adopt' }], next: [{ label: 'Adopt existing project', command: 'vb adopt' }], learn: [{ title: 'Simple help', command: 'vb help' }], items });
     await writeStatus(cwd, { state: 'blocked', health: { issues: 1, warnings: warnings.length, checkedAt: new Date().toISOString() } }).catch(() => {});
     if (json) await emitResult({ cwd, json: true, command: 'doctor', result });
-    else { console.log('\nProject check finished with problems.'); console.log('Next step: vb adopt'); }
+    else { console.log('\nProject check finished with problems.'); const { formatNext } = await import('../lib/output.js'); console.log(formatNext(result)); }
     process.exitCode = 1;
     return;
   }
@@ -193,15 +193,13 @@ export async function doctor(argv) {
 
   if (json) {
     await emitResult({ cwd, json: true, command: 'doctor', result });
-  } else if (issues.length > 0) {
-    console.log(`\nProject check finished with ${issues.length} problem(s).`);
-    console.log('Next step: vb fix');
-  } else if (warnings.length > 0) {
-    console.log(`\nProject looks healthy, with ${warnings.length} warning(s).`);
-    console.log('Next step: vb run');
   } else {
-    console.log('\nProject looks healthy.');
-    console.log('Next step: vb run');
+    if (issues.length > 0) console.log(`\nProject check finished with ${issues.length} problem(s).`);
+    else if (warnings.length > 0) console.log(`\nProject looks healthy, with ${warnings.length} warning(s).`);
+    else console.log('\nProject looks healthy.');
+    const { formatNext } = await import('../lib/output.js');
+    const extra = formatNext(result);
+    if (extra) console.log(extra);
   }
   if (issues.length > 0) process.exitCode = 1;
 }
