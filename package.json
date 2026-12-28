@@ -17,7 +17,7 @@
     "rules:check": "node packages/cli/bin/vibe-backbone.js check --ci",
     "change": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only",
-    "release": "npm run build && node -e \"if(!process.env.NODE_AUTH_TOKEN){console.log('NPM_TOKEN not set; skipping publish.');process.exit(0)}\" && changeset publish"
+    "release": "npm run build && if [ -n \"$NODE_AUTH_TOKEN\" ]; then changeset publish; else echo \"NPM_TOKEN not set; skipping publish.\"; fi"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.9",
