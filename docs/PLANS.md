@@ -8,6 +8,7 @@ Status: mixed — code-side MVP aligned; external blockers remain.
 | External/runtime remaining work (embeddings, daemon supervisor, deep gates, CI matrix, publish ops) | CODE-SIDE MVP / BLOCKED external validation | `docs/EXTERNAL_RUNTIME_PLAN.md` |
 | Quality gates detail | CODE-SIDE MVP / BLOCKED external tool validation | `docs/QUALITY_GATES_PLAN.md` |
 | Folder structure + indexing/RAG | CODE-SIDE MVP / BLOCKED deeper migration+embeddings validation | `docs/FOLDER_STRUCTURE_AND_INDEXING_PLAN.md` |
+| Advanced systems track (build-your-own-x, opt-in) | HOLD (planned) | `docs/ADVANCED_SYSTEMS_TRACK_PLAN.md` |
 
 ## Implemented in this pass
 - JSON envelope for init/save/help + agent command cards (`docs/AGENT_COMMANDS.md`).
