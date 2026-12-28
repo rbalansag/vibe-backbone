@@ -17,7 +17,7 @@ No star graph. No fluff. Just the tool.
 | I have an idea | `vb new my-app` | Recommends a stack, creates the project, adds guardrails/skills/index |
 | I already have a project | `vb adopt` | Adds VibeBackbone safely (no overwrites), detects stack, builds index/skills |
 | Something is broken | `vb start` | Checks and applies safe fixes automatically, shows next step |
-| I want to run it | `vb run` | Runs the project (dev supervisor) |
+| I want to run it | `vb run` | Runs the project (auto-setup for Python venv/deps when needed) |
 | I want to save to GitHub | `vb save` | Saves work with git/GitHub CLI (never force-push) |
 
 ## Quick start (vibe coder)
