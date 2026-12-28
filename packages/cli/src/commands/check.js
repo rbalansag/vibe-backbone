@@ -6,6 +6,7 @@ import { buildPlan, loadRulesPackage } from '../lib/rules.js';
 import { CliError } from '../lib/errors.js';
 import { wantsJson, printResult } from '../lib/output.js';
 import { writeStatus } from '../lib/project-state.js';
+import { makeResult, emitResult } from '../lib/result.js';
 
 const MESSAGES = {
   missing: 'is missing. Run: npx @rbalansag/vibe-backbone-cli sync',
@@ -19,7 +20,7 @@ export async function check(argv) {
     ({ values } = parseArgs({ args: argv, options: { ci: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
-    console.log('Usage: vibe-backbone check [--ci] [--json]\n\nExits 1 if VIBEBACKBONE.md is missing or out of date. --ci emits GitHub annotations.');
+    console.log('Usage: vibe-backbone check [--ci] [--json]\n\nCheck guardrails and env. Exits 1 if problems found.');
     return;
   }
   const json = wantsJson(argv);
@@ -37,19 +38,31 @@ export async function check(argv) {
   }
 
   const ok = problems.length === 0;
-  const data = { ok, command: 'check', state: ok ? 'healthy' : 'needs_fix', issues: problems.map((p) => p.msg), problems };
-  await writeStatus(cwd, { state: data.state, check: { ok, issues: problems.length, checkedAt: new Date().toISOString() } }).catch(() => {});
+  const result = makeResult({
+    ok,
+    command: 'check',
+    state: ok ? 'ready' : 'needs_fix',
+    summary: ok ? 'Guardrails are in sync.' : `${problems.length} guardrail problem(s) found.`,
+    issues: problems.map((p) => ({ code: 'GUARDRAIL_DRIFT', message: p.msg, file: p.file, safeFix: true })),
+    actions: ok ? [] : [{ id: 'sync_guardrails', status: 'suggested', detail: 'Run: vb fix' }],
+    next: ok ? [{ label: 'Run project', command: 'vb run' }] : [{ label: 'Fix guardrails', command: 'vb fix' }],
+    learn: [{ title: 'What guardrails do', command: 'vb help' }],
+    problems,
+  });
+  await writeStatus(cwd, { state: result.state, check: { ok, issues: problems.length, checkedAt: new Date().toISOString() } }).catch(() => {});
 
   if (json) {
-    printResult({ json: true, data });
+    await emitResult({ cwd, json: true, command: 'check', result });
     if (!ok) process.exitCode = 1;
     return;
   }
   if (ok) {
     console.log(`Guardrails in sync: VIBEBACKBONE.md is up to date.`);
+    console.log('Next step: vb run');
     return;
   }
   for (const p of problems) console.error(values.ci ? `::error file=${p.file}::${p.msg}` : `✖ ${p.msg}`);
   console.error(`\n${problems.length} guardrail problem(s) found.`);
+  console.error('Next step: vb fix');
   process.exitCode = 1;
 }

@@ -61,7 +61,7 @@ export async function dev(argv) {
   await writeStatus(cwd, { state: 'running', mode: 'dev', run: run?.name || null, issues: [] });
 
   if (values.once) {
-    const data = { ok: true, command: 'dev', state: 'ready', once: true, run: run?.name || null };
+    const data = { ok: true, command: 'dev', state: 'ready', once: true, run: run?.name || null, summary: run ? `Ready to run: ${run.name}` : 'No app command detected.', next: run ? [{ label: 'Run app', command: run.name }] : [], learn: [{ title: 'Simple help', command: 'vb help' }] };
     if (wantsJson(argv)) printResult({ json: true, data }); else console.log(`Dev ready. Run: ${run?.name || 'no app command detected'}`);
     return;
   }

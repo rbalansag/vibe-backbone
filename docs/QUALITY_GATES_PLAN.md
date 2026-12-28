@@ -1,3 +1,5 @@
+Status: **HOLD (paused)** — see `docs/EXTERNAL_RUNTIME_PLAN.md` for remaining external/runtime work.
+
 # VibeBackbone Quality Gates Plan (Draft)
 
 Purpose: add code quality, consistency, and improvement gates without changing the main VibeBackbone flow. This plan is separate on purpose so it can be appended/implemented later.

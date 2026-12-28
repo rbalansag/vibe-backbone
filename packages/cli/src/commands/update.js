@@ -3,6 +3,8 @@ import fs from 'fs-extra';
 import { parseArgs } from 'node:util';
 import { execa } from 'execa';
 import { CliError } from '../lib/errors.js';
+import { wantsJson } from '../lib/output.js';
+import { makeResult, emitResult } from '../lib/result.js';
 import { loadConfig } from '../lib/config.js';
 import { loadRulesPackage, syncRules } from '../lib/rules.js';
 
@@ -30,7 +32,7 @@ function bumpDeps(obj, version) {
 export async function update(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' }, 'no-install': { type: 'boolean' }, 'no-sync': { type: 'boolean' } } }));
+    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' }, 'no-install': { type: 'boolean' }, 'no-sync': { type: 'boolean' }, json: { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) { console.log(HELP); return; }
 
@@ -76,5 +78,7 @@ export async function update(argv) {
     }
   }
 
-  console.log('Update done.');
+  const result = makeResult({ command: 'update', state: 'ready', summary: 'Update done.', next: [{ label: 'Check project', command: 'vb check' }] });
+  if (wantsJson(argv)) await emitResult({ cwd, json: true, command: 'update', result });
+  else console.log('Update done.');
 }

@@ -9,6 +9,7 @@ import { readSkills } from '../lib/skills.js';
 import { loadIndex } from '../lib/indexer.js';
 import { writeStatus } from '../lib/project-state.js';
 import { wantsJson, printResult } from '../lib/output.js';
+import { makeResult, emitResult } from '../lib/result.js';
 import { readFile } from 'node:fs/promises';
 
 const HELP = `Usage: vibe-backbone doctor [--json] [--fix]
@@ -48,10 +49,10 @@ export async function doctor(argv) {
     ok('vibe-backbone.config.json found.');
   } catch (e) {
     bad(`config: ${e.message}`);
-    const data = { ok: false, command: 'doctor', state: 'broken', issues: [String(e.message)], warnings, actions, items };
-    await writeStatus(cwd, { state: 'broken', health: data }).catch(() => {});
-    if (json) printResult({ json: true, data });
-    else console.log('\nProject check finished with problems.');
+    const result = makeResult({ ok: false, command: 'doctor', state: 'blocked', summary: String(e.message), issues: [{ code: 'CONFIG_MISSING', message: String(e.message), safeFix: false }], warnings, actions: [{ id: 'vb adopt', status: 'suggested', detail: 'Run: vb adopt' }], next: [{ label: 'Adopt existing project', command: 'vb adopt' }], learn: [{ title: 'Simple help', command: 'vb help' }], items });
+    await writeStatus(cwd, { state: 'blocked', health: { issues: 1, warnings: warnings.length, checkedAt: new Date().toISOString() } }).catch(() => {});
+    if (json) await emitResult({ cwd, json: true, command: 'doctor', result });
+    else { console.log('\nProject check finished with problems.'); console.log('Next step: vb adopt'); }
     process.exitCode = 1;
     return;
   }
@@ -156,18 +157,35 @@ export async function doctor(argv) {
   if (await fs.pathExists(path.join(cwd, 'Sources/App/Core/Env.swift'))) ok('Run: open/create the Xcode project, add Sources/App files, then Run.');
   if (await fs.pathExists(path.join(cwd, 'app/src/main/kotlin/app/core/Env.kt'))) ok('Run: open/create the Android Studio project, add app/ files, then Run.');
 
-  const state = issues.length > 0 ? 'needs_fix' : warnings.length > 0 ? 'healthy_with_warnings' : 'healthy';
-  const data = { ok: issues.length === 0, command: 'doctor', state, issues, warnings, actions: [...new Set(actions)], items };
+  const state = issues.length > 0 ? 'needs_fix' : warnings.length > 0 ? 'ready' : 'ready';
+  const next = issues.length > 0
+    ? [{ label: 'Fix project', command: 'vb fix' }]
+    : [{ label: 'Run project', command: 'vb run' }];
+  const result = makeResult({
+    ok: issues.length === 0,
+    command: 'doctor',
+    state,
+    summary: issues.length > 0 ? `${issues.length} problem(s) found.` : warnings.length > 0 ? `Healthy with ${warnings.length} warning(s).` : 'Project looks healthy.',
+    issues: issues.map((m) => ({ code: 'DOCTOR_ISSUE', message: m, safeFix: true })),
+    warnings,
+    actions: [...new Set(actions)].map((a) => ({ id: a, status: 'suggested', detail: a })),
+    next,
+    learn: [{ title: 'Simple help', command: 'vb help' }],
+    items,
+  });
   await writeStatus(cwd, { state, health: { issues: issues.length, warnings: warnings.length, checkedAt: new Date().toISOString() } }).catch(() => {});
 
   if (json) {
-    printResult({ json: true, data });
+    await emitResult({ cwd, json: true, command: 'doctor', result });
   } else if (issues.length > 0) {
     console.log(`\nProject check finished with ${issues.length} problem(s).`);
+    console.log('Next step: vb fix');
   } else if (warnings.length > 0) {
     console.log(`\nProject looks healthy, with ${warnings.length} warning(s).`);
+    console.log('Next step: vb run');
   } else {
     console.log('\nProject looks healthy.');
+    console.log('Next step: vb run');
   }
   if (issues.length > 0) process.exitCode = 1;
 }

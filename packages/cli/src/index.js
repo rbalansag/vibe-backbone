@@ -3,35 +3,36 @@ import { CliError } from './lib/errors.js';
 
 const HELP = `vibe-backbone (vb) — secure project setup for non-developers and vibe-coders
 
-Easy commands:
-  vb new [name]                Create a new project (same as init)
+Do it now:
+  vb start                     Check and fix project automatically
+  vb run                       Run your project
+  vb fix                       Apply safe fixes
+  vb adopt                     Add VibeBackbone to an existing project
+  vb new [name]                Create a new project
   vb save                      Save your work to GitHub
-  vb check                     Check your project
-  vb fix                       Update guardrails (same as sync)
-  vb up                        Update VibeBackbone in this project
-  vb stacks                    See available stacks and options
-  vb deploy                    Show how to put your project online
-  vb help                      Show simple next steps
 
 All commands:
-  vibe-backbone init [name] [options]   Scaffold a new project (interactive wizard)
-  vibe-backbone save [--message "..."]  Save your work to GitHub
-  vibe-backbone sync [--force] [--dry-run]  Update VIBEBACKBONE.md guardrails
-  vibe-backbone check [--ci]            Check guardrails/env
-  vibe-backbone doctor                  Check project health
-  vibe-backbone status                  Same as doctor
-  vibe-backbone update                  Update VibeBackbone packages + sync guardrails
-  vibe-backbone map "<question>"        Find relevant files fast (for agents)
-  vibe-backbone index                   Build/rebuild project lookup index
-  vibe-backbone skills [sync|list]      Install/show project skills preset
-  vibe-backbone dev [--once]            Run app + watcher/index (agent-first)
-  vibe-backbone quality [--json]        Run quick quality/security checks
-  vibe-backbone build [--background]    Build for production
-  vibe-backbone release-note            Create a version note
-  vibe-backbone deploy                  Deploy guide
-  vibe-backbone stacks                  Show stacks/options
-  vibe-backbone help                    Show simple next steps
-  vibe-backbone --version | --help
+  vibe-backbone start [--dry-run] [--json]
+  vibe-backbone run [--once] [--json]
+  vibe-backbone fix [--dry-run] [--json]
+  vibe-backbone adopt [--dry-run] [--json]
+  vibe-backbone init [name] [options]
+  vibe-backbone save [--message "..."]
+  vibe-backbone sync [--force] [--dry-run] [--json]
+  vibe-backbone check [--ci] [--json]
+  vibe-backbone doctor [--fix] [--json]
+  vibe-backbone status [--json]
+  vibe-backbone update [--json]
+  vibe-backbone map "<question>" [--json]
+  vibe-backbone index [--json]
+  vibe-backbone skills [sync|list] [--json]
+  vibe-backbone dev [--once] [--json]
+  vibe-backbone quality [--json]
+  vibe-backbone build [--background] [--json]
+  vibe-backbone release-note
+  vibe-backbone deploy
+  vibe-backbone stacks [--json]
+  vibe-backbone help [--json]
 
 Run "vibe-backbone init --help" for init options.`;
 
@@ -45,8 +46,23 @@ export async function run(argv) {
       const { init } = await import('./commands/init.js');
       return init(rest);
     }
-    case 'sync':
+    case 'start': {
+      const { start } = await import('./commands/start.js');
+      return start(rest);
+    }
+    case 'run': {
+      const { run: runCmd } = await import('./commands/run.js');
+      return runCmd(rest);
+    }
+    case 'adopt': {
+      const { adopt } = await import('./commands/adopt.js');
+      return adopt(rest);
+    }
     case 'fix': {
+      const { fix } = await import('./commands/fix.js');
+      return fix(rest);
+    }
+    case 'sync': {
       const { sync } = await import('./commands/sync.js');
       return sync(rest);
     }
@@ -111,7 +127,7 @@ export async function run(argv) {
     }
     case 'help': {
       const { help } = await import('./commands/help.js');
-      return help();
+      return help(rest);
     }
     case '-h':
     case '--help':

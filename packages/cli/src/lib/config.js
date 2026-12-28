@@ -34,3 +34,8 @@ export async function writeConfig(cwd, config) {
   const { found, ...clean } = config;
   await fs.writeJson(path.join(cwd, CONFIG_FILE), clean, { spaces: 2 });
 }
+
+
+export async function configExists(cwd) {
+  return fs.pathExists(path.join(cwd, CONFIG_FILE));
+}

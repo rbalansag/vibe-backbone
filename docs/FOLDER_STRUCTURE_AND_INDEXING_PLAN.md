@@ -1,3 +1,5 @@
+Status: **HOLD (paused)** — see `docs/EXTERNAL_RUNTIME_PLAN.md` for remaining external/runtime work.
+
 # VibeBackbone Folder Structure + Indexing/RAG Plan
 
 Purpose: make generated projects easy for AI agents to navigate fast. Good structure + local index = `vb map` can jump to the right files without scanning everything.
