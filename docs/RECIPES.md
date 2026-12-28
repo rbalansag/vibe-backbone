@@ -31,3 +31,31 @@ Default: don't read this first. Run `vb start` and follow the next step.
 - Use `vb map "<question>"` before scanning files.
 - Read `.vibe-backbone/status.json` for current state.
 - Use `vb quality --json` and `vb build --json` for checks/build.
+
+## Per-stack quick recipes
+
+### Next.js / Nuxt
+- Create: `vb new my-web --platform web --stack nextjs --yes`
+- Run: `vb run` (or `npm run dev`)
+- Fix: `vb start`
+- Deploy: `vb deploy`
+
+### FastAPI
+- Create: `vb new my-api --platform backend --stack fastapi --yes`
+- Run: `uvicorn app.main:app --reload`
+- Fix: `vb start`
+
+### Node API / script
+- Create: `vb new my-api --platform backend --stack node-api --yes`
+- Run: `npm run dev`
+- Fix: `vb start`
+
+### Python script / pygame
+- Create: `vb new my-game --platform game --stack pygame --yes`
+- Run: `python -m game.main` (or project run command)
+- Fix: `vb start`
+
+### Go / Rust
+- Create: `vb new my-api --platform backend --stack go --yes`
+- Run: `go run ./cmd/server` / `cargo run`
+- Fix: `vb start`
