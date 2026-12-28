@@ -102,6 +102,7 @@ export async function buildIndex(cwd, { incremental = true } = {}) {
       hash: hashText(text),
       symbols: syms.slice(0, 20).map((s) => s.name),
       top: text.slice(0, 300).replace(/\s+/g, ' ').trim(),
+      vec: vectorize([r, feature || '', syms.map(x=>x.name).join(' '), text.slice(0, 4000)].join(' ')),
     });
   }
   // keep deterministic order
@@ -126,7 +127,19 @@ export async function loadIndex(cwd) {
 }
 
 function splitTokens(s) {
-  return String(s).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9_]+/).filter(Boolean);
+  return String(s).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9_]+/).filter((t) => t.length > 1 && t.length < 40);
+}
+function vectorize(text) {
+  const vec = Object.create(null);
+  for (const t of splitTokens(text)) vec[t] = (vec[t] || 0) + 1;
+  return vec;
+}
+function cosine(a, b) {
+  let dot = 0, aa = 0, bb = 0;
+  for (const k in a) { aa += a[k] * a[k]; if (b[k]) dot += a[k] * b[k]; }
+  for (const k in b) bb += b[k] * b[k];
+  if (!aa || !bb) return 0;
+  return dot / (Math.sqrt(aa) * Math.sqrt(bb));
 }
 function scoreText(hay, needles) {
   let score = 0;
@@ -144,18 +157,20 @@ function scoreText(hay, needles) {
 export async function queryIndex(cwd, question, limit = 8) {
   const index = await loadIndex(cwd);
   if (!index) return { error: 'Index not found. Run: vb index', matches: [] };
-  const needles = String(question).toLowerCase().split(/[^a-z0-9_]+/).filter((w) => w.length > 1);
+  const needles = splitTokens(question);
+  const qVec = vectorize(question);
   const scored = [];
   for (const f of index.files) {
     const hay = `${f.path} ${f.feature || ''} ${(f.symbols || []).join(' ')} ${f.top || ''}`.toLowerCase();
     let score = scoreText(hay, needles);
+    if (f.vec) score += cosine(qVec, f.vec) * 4;
     if (f.path.includes('route') || f.path.includes('page') || f.path.includes('main')) score += 0.2;
-    if (score > 0) scored.push({ path: f.path, feature: f.feature, score, reason: `matched: ${needles.filter((n) => hay.includes(n)).slice(0, 5).join(', ')}` });
+    if (score > 0) scored.push({ path: f.path, feature: f.feature, score: Number(score.toFixed(3)), reason: `matched: ${needles.filter((n) => hay.includes(n)).slice(0, 5).join(', ') || 'semantic'}` });
   }
   for (const s of index.symbols || []) {
     const hay = `${s.name} ${s.file} ${s.kind}`.toLowerCase();
-    const score = scoreText(hay, needles);
-    if (score > 0) scored.push({ path: s.file, feature: featureFromPath(s.file), score: score + 1, reason: `${s.kind} ${s.name}` , symbol: s.name, line: s.line });
+    const score = scoreText(hay, needles) + cosine(qVec, vectorize(`${s.name} ${s.kind} ${s.file}`)) * 2;
+    if (score > 0) scored.push({ path: s.file, feature: featureFromPath(s.file), score: Number((score + 1).toFixed(3)), reason: `${s.kind} ${s.name}` , symbol: s.name, line: s.line });
   }
   const byPath = new Map();
   for (const m of scored) {
