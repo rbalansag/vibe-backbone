@@ -37,17 +37,17 @@ export async function doctor(argv) {
     return;
   }
 
-  // rules
+  // guardrails doc
   try {
     const pkg = await loadRulesPackage(cwd);
     const plan = await buildPlan({ cwd, config, pkg });
     const issues = plan.entries.filter((e) => e.status !== 'current');
-    if (issues.length === 0) ok(`Guardrail rules are in sync (${plan.entries.length} checked).`);
+    if (issues.length === 0) ok('VIBEBACKBONE.md is up to date.');
     else {
-      for (const i of issues) { bad(`rule ${i.target}: ${i.status}`); problems++; }
+      for (const i of issues) { bad(`${i.target}: ${i.status}`); problems++; }
     }
   } catch (e) {
-    bad(`rules check failed: ${e.message}`); problems++;
+    bad(`guardrails check failed: ${e.message}`); problems++;
   }
 
   // env validator

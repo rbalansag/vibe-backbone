@@ -6,7 +6,6 @@ export const CONFIG_FILE = 'vibe-backbone.config.json';
 
 export const DEFAULT_CONFIG = {
   version: 1,
-  rulesDir: '.cursor/rules',
   rules: { include: ['*'], exclude: [] },
   domains: [],
   envValidator: null,

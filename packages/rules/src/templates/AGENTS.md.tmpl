@@ -1,27 +1,20 @@
-# AGENTS.md — {{name}}
+# {{name}}
 
-Blueprint for AI coding agents (Cursor, Claude, Aider, etc.). Read this before changing code.
+Architecture: **{{arch}}**. Design system: **{{design}}**.{{#if domain}} Domain overlay: **{{domain}}**.{{/if}}
 
-## Project
-- **Platform:** {{platform}}
-- **Stack:** {{stack}}
-- **Language:** {{lang}}
-- **Architecture:** {{architecture}}
-- **Design system:** {{design}}
-- **Domain overlay:** {{domain}}
+## How to work in this repo
 
-## Directory layout
-{{layout}}
+- Read `VIBEBACKBONE.md` before making changes. It contains the project guardrails (security, structure, testing, telemetry).
+- Read `llms.txt` for a map of the codebase and where to add things.
+- Prefer the smallest change that solves the task. Do not refactor unrelated code.
+- Keep boundaries clean (see the architecture rule in `VIBEBACKBONE.md`). Domain code must not import infrastructure or UI frameworks.
+- Never commit secrets. Copy `.env.example` to `.env` locally; validate env at boot through the generated env module.
+- Use the design tokens / theme primitives for UI work — no hardcoded colors, spacing, or font sizes.
+- Add or update tests for every behavior change.
 
 ## Guardrails
-Machine rules live in `.cursor/rules/` and are managed by `@rbalansag/vibe-backbone-cli`:
 
-{{rules}}
+Project guardrails live in `VIBEBACKBONE.md` and are managed by `@rbalansag/vibe-backbone-cli`:
 
-Add your own rules as new `.mdc` files in the same folder. They are never overwritten.
-Run `npx @rbalansag/vibe-backbone-cli sync` to refresh managed rules and `npx @rbalansag/vibe-backbone-cli check` to detect drift.
-
-## Conventions
-- Environment variables are validated at boot in `{{envPath}}`. Read config only from there.
-- Respect layer boundaries (see `01-scaffolding.mdc`). Ask before adding top-level folders.
-- Telemetry events use `(actorId, eventName, properties, userTraits)` (see `05-telemetry.mdc`).
+- `npx vibe-backbone sync` — refresh `VIBEBACKBONE.md` to the latest version
+- `npx vibe-backbone check --ci` — verify guardrails are up to date

@@ -4,7 +4,7 @@ VibeBackbone (`rbalansag/vibe-backbone`) is the main starting point for building
 
 A person describes what they want to build. VibeBackbone picks the best tech stack, sets up the project, adds safety rules, and gives the project a solid backbone so it stays secure and organized.
 
-It also injects rule files (`.cursor/rules/*.mdc`), `AGENTS.md`, and `llms.txt` so AI coding tools follow the same rules.
+It also generates `VIBEBACKBONE.md`, `AGENTS.md`, and `llms.txt` so any AI coding tool can read the same guardrails.
 
 ## Packages
 
@@ -17,7 +17,7 @@ It also injects rule files (`.cursor/rules/*.mdc`), `AGENTS.md`, and `llms.txt` 
 ## Two tiers
 
 1. **Machine guardrails** — granular `.mdc` rules injected only when matching files are open (layer boundaries, security/env, design tokens + WCAG AA, domain modeling, telemetry schema).
-2. **Updatable distribution** — rules ship as versioned npm packages. `sync` refreshes `.cursor/rules/` without overwriting your custom rules; `check` fails CI when rules drift.
+2. **Updatable distribution** — rules ship as versioned npm packages. `sync` refreshes `VIBEBACKBONE.md`; `check` fails CI when guardrails drift.
 
 ## Goal
 
@@ -107,12 +107,12 @@ npx @rbalansag/vibe-backbone-cli init api --platform backend --stack go --arch l
 ```bash
 npm ci
 npm run build            # compiles rules (dist/) and the SDK (tsc)
-npm run rules:sync       # refresh the root .cursor/rules baseline
+npm run rules:sync       # refresh generated guardrails
 npm run rules:check      # same drift check CI runs
 npm run change           # add a changeset
 ```
 
-**Rule edits:** after changing anything in `packages/rules/src/`, run `npm run build && npm run rules:sync` and commit the updated `.cursor/rules/`. CI's drift check fails otherwise.
+**Rule edits:** after changing anything in `packages/rules/src/`, run `npm run build` and run tests. CI checks build/tests.
 
 ## CI/CD
 

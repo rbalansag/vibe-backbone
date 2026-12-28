@@ -1,10 +1,22 @@
 # {{name}}
 
-> {{platform}} project using {{stack}} with a {{architecture}} architecture. AI guardrails are managed by VibeBackbone.
+> A {{stack}} project scaffolded with VibeBackbone ({{arch}} architecture{{#if domain}}, {{domain}} overlay{{/if}}).
 
 ## Docs
-- [AGENTS.md](./AGENTS.md): Agent blueprint — stack, layout, conventions.
-- [Rules](./.cursor/rules): Glob-triggered MDC guardrails (layering, security, design system, domain, telemetry).
 
-## Optional
-- [Environment example](./.env.example): Required environment variables.
+- [VIBEBACKBONE.md](./VIBEBACKBONE.md): Plain-language guardrails for any coding agent (security, structure, testing, telemetry).
+- [AGENTS.md](./AGENTS.md): How coding agents should work in this repo.
+- [vibe-backbone.config.json](./{{configFile}}): Enabled guardrail sections, domains, env validator.
+
+## Key paths
+
+- `src/` (or the language's source root): application code, organized by the selected architecture.
+- `VIBEBACKBONE.md`: managed guardrails. Re-generate with `npx vibe-backbone sync`.
+- `.env.example`: required environment variables (no secrets). Copy to `.env` locally.
+
+## Working agreements
+
+- Validate environment variables at boot; never read `process.env` / ad-hoc env reads outside the env module.
+- Keep domain logic pure and framework-free.
+- Follow the design tokens; no ad-hoc UI values.
+- Emit telemetry through the project's telemetry wrapper, not ad-hoc console logs.

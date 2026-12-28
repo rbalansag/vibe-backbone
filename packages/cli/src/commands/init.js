@@ -252,7 +252,7 @@ export async function init(argv) {
   steps.push('npx @rbalansag/vibe-backbone-cli save    # save your work to GitHub');
   if (stack.note) steps.push(stack.note);
   p.note(steps.join('\n'), 'Next steps');
-  p.outro(`Done. ${summary.rules} guardrail rule(s) installed in .cursor/rules/`);
+  p.outro(`Done. VIBEBACKBONE.md created with ${summary.rules} guardrail section(s).`);
 }
 
 async function generate({ target, name, platform, stackId, arch, design, domain, telemetry, docker }) {

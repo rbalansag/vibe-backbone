@@ -14,7 +14,7 @@ export async function sync(argv) {
     throw new CliError(e.message);
   }
   if (values.help) {
-    console.log('Usage: vibe-backbone sync [--force] [--dry-run]\n\n  --force    overwrite managed rules that you edited locally\n  --dry-run  show what would change');
+    console.log('Usage: vibe-backbone sync [--force] [--dry-run]\n\n  --force    overwrite VIBEBACKBONE.md if you edited it locally\n  --dry-run  show what would change');
     return;
   }
 
@@ -28,6 +28,7 @@ export async function sync(argv) {
   list('added', r.added);
   list('updated', r.updated);
   list('overwritten (--force)', r.forced);
-  list('skipped (local changes; use --force, or add to rules.exclude to own it)', r.skipped);
-  console.log(`${prefix}${r.unchanged.length} up to date. Custom rules in ${config.rulesDir} were left untouched.`);
+  list('skipped (local changes; use --force to replace)', r.skipped);
+  if (r.unchanged.length) console.log(`${prefix}VIBEBACKBONE.md is up to date.`);
+  else console.log(`${prefix}VIBEBACKBONE.md synced.`);
 }

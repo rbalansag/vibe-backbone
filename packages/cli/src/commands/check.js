@@ -8,7 +8,7 @@ import { CliError } from '../lib/errors.js';
 const MESSAGES = {
   missing: 'is missing. Run: npx @rbalansag/vibe-backbone-cli sync',
   outdated: 'is out of date with @rbalansag/vibe-backbone-rules. Run: npx @rbalansag/vibe-backbone-cli sync',
-  modified: 'differs from @rbalansag/vibe-backbone-rules. Run sync --force to reset it, or add it to "rules.exclude" to own it.',
+  modified: 'was edited locally. Run sync --force to reset it, or keep your version.',
 };
 
 export async function check(argv) {
@@ -19,7 +19,7 @@ export async function check(argv) {
     throw new CliError(e.message);
   }
   if (values.help) {
-    console.log('Usage: vibe-backbone check [--ci]\n\nExits 1 if managed rules are missing or drifted. --ci emits GitHub annotations.');
+    console.log('Usage: vibe-backbone check [--ci]\n\nExits 1 if VIBEBACKBONE.md is missing or out of date. --ci emits GitHub annotations.');
     return;
   }
 
@@ -30,14 +30,14 @@ export async function check(argv) {
 
   const problems = [];
   for (const e of plan.entries) {
-    if (e.status !== 'current') problems.push({ file: path.join(config.rulesDir, e.target), msg: `${e.target} ${MESSAGES[e.status]}` });
+    if (e.status !== 'current') problems.push({ file: e.target, msg: `${e.target} ${MESSAGES[e.status]}` });
   }
   if (config.envValidator && !(await fs.pathExists(path.join(cwd, config.envValidator)))) {
     problems.push({ file: config.envValidator, msg: `env validator "${config.envValidator}" (from vibe-backbone.config.json) not found.` });
   }
 
   if (problems.length === 0) {
-    console.log(`Guardrails in sync: ${plan.entries.length} managed rule(s) checked.`);
+    console.log(`Guardrails in sync: VIBEBACKBONE.md is up to date.`);
     return;
   }
   for (const p of problems) {
