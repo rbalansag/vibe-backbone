@@ -49,7 +49,7 @@ function detectBuild(cwd) {
 export async function dev(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' } } }));
+    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' }, background: { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
     console.log('Usage: vibe-backbone dev [--once] [--no-app] [--build] [--json]\n\nStart app + background index watcher. Agent-first.');
@@ -58,6 +58,18 @@ export async function dev(argv) {
   const cwd = process.cwd();
   const config = await loadConfig(cwd).catch(() => ({}));
   const run = values['no-app'] ? null : detectRun(cwd, config);
+  if (values.background) {
+    await ensureVbDir(cwd);
+    const logFile = vbPath(cwd, 'logs', 'dev.log');
+    const out = fs.openSync(logFile, 'a');
+    const child = spawn(process.execPath, [new URL('../../bin/vibe-backbone.js', import.meta.url).pathname, 'dev', ...(values['no-app'] ? ['--no-app'] : []), ...(values.build ? ['--build'] : [])], { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
+    child.unref();
+    await setWorkerPid(cwd, 'supervisor', { pid: child.pid, kind: 'dev', log: logFile, command: run?.name || null });
+    await writeStatus(cwd, { state: 'running', mode: 'dev-background', run: run?.name || null, workers: { supervisor: { pid: child.pid, state: 'running', log: logFile } } });
+    const data = { ok: true, command: 'dev', state: 'running', background: true, pid: child.pid, log: logFile, run: run?.name || null, next: [{ label: 'Status', command: 'vb status --json' }, { label: 'Stop', command: 'vb stop' }] };
+    if (wantsJson(argv)) printResult({ json: true, data }); else console.log(`Dev started in background (pid ${child.pid}). Log: ${logFile}`);
+    return;
+  }
   await buildIndex(cwd);
   await writeStatus(cwd, { state: 'running', mode: 'dev', run: run?.name || null, issues: [] });
 
