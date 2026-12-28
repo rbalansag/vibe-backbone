@@ -34,7 +34,7 @@ test('help command prints friendly steps', () => {
   const r = run(['help']);
   assert.equal(r.status, 0);
   assert.match(r.stdout, /What to do:/);
-  assert.match(r.stdout, /vibe-backbone-cli save/);
+  assert.match(r.stdout, /vb save/);
 });
 
 test('status alias prints doctor help', () => {

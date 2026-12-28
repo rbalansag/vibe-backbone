@@ -1,36 +1,46 @@
 import { readFile } from 'node:fs/promises';
 import { CliError } from './lib/errors.js';
 
-const HELP = `vibe-backbone — secure project setup for non-developers and vibe-coders
+const HELP = `vibe-backbone (vb) — secure project setup for non-developers and vibe-coders
 
-Usage:
+Easy commands:
+  vb new [name]                Create a new project (same as init)
+  vb save                      Save your work to GitHub
+  vb check                     Check your project
+  vb fix                       Update guardrails (same as sync)
+  vb up                        Update VibeBackbone in this project
+  vb stacks                    See available stacks and options
+  vb deploy                    Show how to put your project online
+  vb help                      Show simple next steps
+
+All commands:
   vibe-backbone init [name] [options]   Scaffold a new project (interactive wizard)
-  vibe-backbone save [--message "..."]  Save your work to GitHub (simple, no git knowledge needed)
-  vibe-backbone sync [--force] [--dry-run]
-                                   Update .cursor/rules from @rbalansag/vibe-backbone-rules
-                                   without overwriting custom rules
-  vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
-  vibe-backbone doctor                  Check if your project looks healthy
+  vibe-backbone save [--message "..."]  Save your work to GitHub
+  vibe-backbone sync [--force] [--dry-run]  Update VIBEBACKBONE.md guardrails
+  vibe-backbone check [--ci]            Check guardrails/env
+  vibe-backbone doctor                  Check project health
   vibe-backbone status                  Same as doctor
-  vibe-backbone release-note            Create a simple release note
-  vibe-backbone deploy                  Show simple steps to put your project online
-  vibe-backbone stacks                  Show available stacks and options
+  vibe-backbone update                  Update VibeBackbone packages + sync guardrails
+  vibe-backbone release-note            Create a version note
+  vibe-backbone deploy                  Deploy guide
+  vibe-backbone stacks                  Show stacks/options
   vibe-backbone help                    Show simple next steps
   vibe-backbone --version | --help
 
-Run "vibe-backbone init --help" for init options.
-Run "vibe-backbone save --help" for save options.`;
+Run "vibe-backbone init --help" for init options.`;
 
 export async function run(argv) {
   const [command, ...rest] = argv;
 
   switch (command) {
     case undefined:
-    case 'init': {
+    case 'init':
+    case 'new': {
       const { init } = await import('./commands/init.js');
       return init(rest);
     }
-    case 'sync': {
+    case 'sync':
+    case 'fix': {
       const { sync } = await import('./commands/sync.js');
       return sync(rest);
     }
@@ -39,7 +49,8 @@ export async function run(argv) {
       return check(rest);
     }
     case 'doctor':
-    case 'status': {
+    case 'status':
+    case 'go': {
       const { doctor } = await import('./commands/doctor.js');
       return doctor(rest);
     }
@@ -50,6 +61,11 @@ export async function run(argv) {
     case 'deploy': {
       const { deploy } = await import('./commands/deploy.js');
       return deploy(rest);
+    }
+    case 'update':
+    case 'up': {
+      const { update } = await import('./commands/update.js');
+      return update(rest);
     }
     case 'stacks': {
       const { stacks } = await import('./commands/stacks.js');

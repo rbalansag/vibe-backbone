@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "vibe-backbone": "./bin/vibe-backbone.js"
+    "vibe-backbone": "./bin/vibe-backbone.js",
+    "vb": "./bin/vibe-backbone.js"
   },
   "files": [
     "bin",

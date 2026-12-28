@@ -282,41 +282,35 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
     if (!(await fs.pathExists(file))) await fs.outputFile(file, content);
   }
 
-  // vibe-backbone.config.json then .cursor/rules via the same sync engine
+  // vibe-backbone.config.json then VIBEBACKBONE.md guardrails
+  const cliPkg = JSON.parse(await fs.readFile(new URL('../../package.json', import.meta.url), 'utf8'));
   const config = {
     version: 1,
-    rulesDir: '.cursor/rules',
+    vibeBackboneVersion: cliPkg.version,
     rules: { include: ['*'], exclude: [] },
-    domains: domain === 'none' ? [] : [domain],
+    domains: domain && domain !== 'none' ? [domain] : [],
     envValidator: (typeof stack.env === 'function' ? stack.env({ name }) : stack.env).path,
   };
   await writeConfig(target, config);
   const pkg = await loadRulesPackage(target);
-  await syncRules({ cwd: target, config, pkg });
+  const result = await syncRules({ cwd: target, config, pkg });
 
-  // AGENTS.md + llms.txt
-  const selected = [...pkg.manifest.rules, ...pkg.manifest.domains.filter((d) => d.slug === domain)];
-  const rulesList = selected
-    .map((r) => `- \`${r.kind === 'domain' ? 'domain-' : ''}${r.file}\` — ${r.description}`)
-    .join('\n');
-  const layout = [...dirs].sort().map((d) => `- \`${d}/\``).join('\n');
-  const vars = {
-    name,
-    platform: PLATFORMS[platform].label,
-    stack: stack.label,
-    lang: stack.lang,
-    architecture: archDef.label,
-    design: (DESIGN[platform].find((d) => d.value === design) ?? { label: design }).label,
-    domain: DOMAINS[domain],
-    envPath: stack.env.path,
-    layout,
-    rules: rulesList,
-  };
+  // AGENTS.md + llms.txt (for any coding agent)
   const tplDir = path.join(pkg.distDir, 'templates');
   for (const [tpl, out] of [['AGENTS.md.tmpl', 'AGENTS.md'], ['llms.txt.tmpl', 'llms.txt']]) {
     const tplText = await fs.readFile(path.join(tplDir, tpl), 'utf8');
-    await fs.outputFile(path.join(target, out), renderTemplate(tplText, vars));
+    await fs.outputFile(path.join(target, out), renderTemplate(tplText, {
+      name,
+      platform: PLATFORMS[platform].label,
+      stack: stack.label,
+      lang: stack.lang,
+      architecture: archDef.label,
+      design: (DESIGN[platform].find((d) => d.value === design) ?? { label: design }).label,
+      domain: DOMAINS[domain],
+      envPath: (typeof stack.env === 'function' ? stack.env({ name }) : stack.env).path,
+      configFile: 'vibe-backbone.config.json',
+    }));
   }
 
-  return { rules: selected.length };
+  return { rules: result.added.length + result.updated.length + result.unchanged.length };
 }
