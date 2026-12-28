@@ -1,0 +1,139 @@
+import path from 'node:path';
+import fs from 'fs-extra';
+import { ensureVbDir, vbPath, writeJsonFile, readJsonFile, writeStatus } from './project-state.js';
+
+const IGNORE_DIRS = new Set(['node_modules', '.git', '.vibe-backbone', 'dist', 'build', '.next', '.nuxt', '.venv', 'venv', '__pycache__', '.expo', 'android/build', 'ios/build']);
+const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.swift', '.kt', '.kts', '.dart', '.gd', '.cs', '.vue', '.html', '.css', '.scss', '.md', '.json', '.yaml', '.yml', '.toml']);
+
+function rel(cwd, file) { return path.relative(cwd, file).split(path.sep).join('/'); }
+
+async function walk(dir, out) {
+  let entries = [];
+  try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch { return; }
+  for (const e of entries) {
+    if (IGNORE_DIRS.has(e.name)) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) await walk(full, out);
+    else out.push(full);
+  }
+}
+
+function extractSymbols(text, file) {
+  const symbols = [];
+  const add = (kind, name, line) => { if (name && name.length < 120) symbols.push({ kind, name, file, line }); };
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if ((m = line.match(/\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_$]+)/))) add('function', m[1], i + 1);
+    if ((m = line.match(/\b(?:export\s+)?class\s+([A-Za-z0-9_$]+)/))) add('class', m[1], i + 1);
+    if ((m = line.match(/\b(?:export\s+)?const\s+([A-Za-z0-9_$]+)\s*=\s*(?:async\s*)?\(/))) add('const-fn', m[1], i + 1);
+    if ((m = line.match(/\bdef\s+([A-Za-z0-9_]+)/))) add('function', m[1], i + 1);
+    if ((m = line.match(/\bfunc\s+([A-Za-z0-9_]+)/))) add('function', m[1], i + 1);
+    if ((m = line.match(/\bfn\s+([A-Za-z0-9_]+)/))) add('function', m[1], i + 1);
+    if ((m = line.match(/\bstruct\s+([A-Za-z0-9_]+)/))) add('struct', m[1], i + 1);
+    if ((m = line.match(/\b(?:@app|@router)\.(get|post|put|patch|delete)\((['"])([^'"]+)\2/))) add('route', `${m[1].toUpperCase()} ${m[3]}`, i + 1);
+    if ((m = line.match(/\b(?:app|router)\.(get|post|put|patch|delete)\((['"])([^'"]+)\2/))) add('route', `${m[1].toUpperCase()} ${m[3]}`, i + 1);
+  }
+  return symbols.slice(0, 200);
+}
+
+function detectRoute(file) {
+  const f = file.toLowerCase();
+  if (f.includes('/app/') && /page\.(tsx|ts|jsx|js|vue)$/.test(f)) return { kind: 'page', path: file };
+  if (f.includes('/pages/') && /\.(tsx|ts|jsx|js|vue)$/.test(f)) return { kind: 'page', path: file };
+  if (f.includes('router') || f.includes('routes')) return { kind: 'router', path: file };
+  if (f.endsWith('main.py') || f.endsWith('main.ts') || f.endsWith('main.go') || f.endsWith('main.rs')) return { kind: 'entry', path: file };
+  return null;
+}
+
+function featureFromPath(file) {
+  const parts = file.split('/');
+  const i = parts.findIndex((p) => ['features', 'modules', 'domain'].includes(p));
+  if (i >= 0 && parts[i + 1]) return parts[i + 1];
+  return null;
+}
+
+export async function buildIndex(cwd) {
+  await ensureVbDir(cwd);
+  const files = [];
+  await walk(cwd, files);
+  const records = [];
+  const symbols = [];
+  const routes = [];
+  for (const full of files) {
+    const r = rel(cwd, full);
+    const ext = path.extname(r).toLowerCase();
+    if (!TEXT_EXTS.has(ext) && !r.endsWith('Dockerfile') && !r.endsWith('Makefile')) continue;
+    let stat;
+    try { stat = await fs.stat(full); } catch { continue; }
+    if (stat.size > 300_000) continue;
+    let text = '';
+    try { text = await fs.readFile(full, 'utf8'); } catch { continue; }
+    const feature = featureFromPath(r);
+    const route = detectRoute(r);
+    if (route) routes.push({ ...route, feature });
+    const syms = extractSymbols(text, r);
+    symbols.push(...syms);
+    records.push({
+      path: r,
+      ext,
+      feature,
+      bytes: stat.size,
+      symbols: syms.slice(0, 20).map((s) => s.name),
+      top: text.slice(0, 300).replace(/\s+/g, ' ').trim(),
+    });
+  }
+  const index = {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    root: cwd,
+    counts: { files: records.length, symbols: symbols.length, routes: routes.length },
+    files: records,
+    symbols,
+    routes,
+  };
+  await writeJsonFile(vbPath(cwd, 'index', 'index.json'), index);
+  await writeStatus(cwd, { index: { generatedAt: index.generatedAt, ...index.counts } });
+  return index;
+}
+
+export async function loadIndex(cwd) {
+  return await readJsonFile(vbPath(cwd, 'index', 'index.json'));
+}
+
+function scoreText(hay, needles) {
+  let score = 0;
+  for (const n of needles) {
+    if (!n) continue;
+    if (hay === n) score += 8;
+    else if (hay.includes(`/${n}`) || hay.includes(`${n}/`)) score += 5;
+    else if (hay.includes(n)) score += 3;
+  }
+  return score;
+}
+
+export async function queryIndex(cwd, question, limit = 8) {
+  const index = await loadIndex(cwd);
+  if (!index) return { error: 'Index not found. Run: vb index', matches: [] };
+  const needles = String(question).toLowerCase().split(/[^a-z0-9_]+/).filter((w) => w.length > 1);
+  const scored = [];
+  for (const f of index.files) {
+    const hay = `${f.path} ${f.feature || ''} ${(f.symbols || []).join(' ')} ${f.top || ''}`.toLowerCase();
+    let score = scoreText(hay, needles);
+    if (f.path.includes('route') || f.path.includes('page') || f.path.includes('main')) score += 0.2;
+    if (score > 0) scored.push({ path: f.path, feature: f.feature, score, reason: `matched: ${needles.filter((n) => hay.includes(n)).slice(0, 5).join(', ')}` });
+  }
+  for (const s of index.symbols || []) {
+    const hay = `${s.name} ${s.file} ${s.kind}`.toLowerCase();
+    const score = scoreText(hay, needles);
+    if (score > 0) scored.push({ path: s.file, feature: featureFromPath(s.file), score: score + 1, reason: `${s.kind} ${s.name}` , symbol: s.name, line: s.line });
+  }
+  const byPath = new Map();
+  for (const m of scored) {
+    const prev = byPath.get(m.path);
+    if (!prev || m.score > prev.score) byPath.set(m.path, m);
+  }
+  const matches = [...byPath.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+  return { query: question, generatedAt: index.generatedAt, matches, counts: index.counts };
+}

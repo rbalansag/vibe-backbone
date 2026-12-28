@@ -6,6 +6,9 @@ Easy commands:
   vb check        Check your project
   vb fix          Update guardrails
   vb up           Update VibeBackbone in this project
+  vb map "..."    Find where code lives (for AI/agents)
+  vb index        Build project lookup index
+  vb skills sync  Install project skills
   vb save         Save your work to GitHub
   vb stacks       See available stacks and options
   vb deploy       Show how to put your project online

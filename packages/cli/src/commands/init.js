@@ -6,6 +6,9 @@ import { execa } from 'execa';
 import { CliError } from '../lib/errors.js';
 import { writeConfig } from '../lib/config.js';
 import { loadRulesPackage, syncRules } from '../lib/rules.js';
+import { buildIndex } from '../lib/indexer.js';
+import { syncSkills } from '../lib/skills.js';
+import { ensureVbDir, writeStatus } from '../lib/project-state.js';
 import { recommendSetup } from '../lib/recommend.js';
 import {
   PLATFORMS,
@@ -287,6 +290,9 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
   const config = {
     version: 1,
     vibeBackboneVersion: cliPkg.version,
+    project: { name, platform, stack: stackId, arch, design, domain, profile: 'mvp' },
+    stack: stackId,
+    profile: 'mvp',
     rules: { include: ['*'], exclude: [] },
     domains: domain && domain !== 'none' ? [domain] : [],
     envValidator: (typeof stack.env === 'function' ? stack.env({ name }) : stack.env).path,
@@ -294,6 +300,12 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
   await writeConfig(target, config);
   const pkg = await loadRulesPackage(target);
   const result = await syncRules({ cwd: target, config, pkg });
+
+  // .vibe-backbone project state + skills + index (agent-first)
+  await ensureVbDir(target);
+  await syncSkills(target, { stack: stackId, profile: 'mvp' });
+  await buildIndex(target);
+  await writeStatus(target, { state: 'ready', project: config.project });
 
   // AGENTS.md + llms.txt (for any coding agent)
   const tplDir = path.join(pkg.distDir, 'templates');

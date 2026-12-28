@@ -728,7 +728,7 @@ def healthz() -> dict[str, str]:
 
 
 @app.get("/")
-def root() -> dict[str, str]:
+def root() -> dict[str, object]:
     return {"ok": True, "message": "Proof: ${name} is working."}
 `,
       'README.md': `# ${name}

@@ -5,6 +5,8 @@ import { execSync } from 'node:child_process';
 import { loadConfig } from '../lib/config.js';
 import { loadRulesPackage, buildPlan } from '../lib/rules.js';
 import { CliError } from '../lib/errors.js';
+import { readSkills } from '../lib/skills.js';
+import { loadIndex } from '../lib/indexer.js';
 
 const HELP = `Usage: vibe-backbone doctor
 
@@ -89,6 +91,14 @@ export async function doctor(argv) {
     if (await fs.pathExists(path.join(cwd, f))) ok(`${f} found.`);
     else warn(`${f} missing.`);
   }
+
+  // agent setup
+  const skills = await readSkills(cwd);
+  if (skills?.skills?.length) ok(`Skills preset ready (${skills.skills.length} skills).`);
+  else warn('Skills preset missing. Run "vibe-backbone skills sync".');
+  const index = await loadIndex(cwd);
+  if (index?.counts) ok(`Project index ready (${index.counts.files} files).`);
+  else warn('Project index missing. Run "vibe-backbone index".');
 
   // install basics
   if (await fs.pathExists(path.join(cwd, 'package.json'))) {

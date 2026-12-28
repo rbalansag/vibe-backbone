@@ -21,6 +21,9 @@ All commands:
   vibe-backbone doctor                  Check project health
   vibe-backbone status                  Same as doctor
   vibe-backbone update                  Update VibeBackbone packages + sync guardrails
+  vibe-backbone map "<question>"        Find relevant files fast (for agents)
+  vibe-backbone index                   Build/rebuild project lookup index
+  vibe-backbone skills [sync|list]      Install/show project skills preset
   vibe-backbone release-note            Create a version note
   vibe-backbone deploy                  Deploy guide
   vibe-backbone stacks                  Show stacks/options
@@ -70,6 +73,18 @@ export async function run(argv) {
     case 'stacks': {
       const { stacks } = await import('./commands/stacks.js');
       return stacks(rest);
+    }
+    case 'map': {
+      const { map } = await import('./commands/map.js');
+      return map(rest);
+    }
+    case 'index': {
+      const { indexProject } = await import('./commands/index-project.js');
+      return indexProject(rest);
+    }
+    case 'skills': {
+      const { skills } = await import('./commands/skills.js');
+      return skills(rest);
     }
     case 'save':
     case 'github': {
