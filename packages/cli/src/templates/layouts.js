@@ -333,8 +333,35 @@ enum Env {
 }
 `,
     },
-    files: () => ({}),
-    note: 'Layout only: create the Xcode project/app target in Xcode and point it at Sources/App.',
+    files: ({ name }) => ({
+      'Sources/App/AppMain.swift': `import SwiftUI
+
+@main
+struct ${name.replace(/[^A-Za-z0-9]/g,'')}App: App {
+    init() {
+        Env.validate()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            Text("${name} is ready. Start building.")
+                .padding()
+        }
+    }
+}
+`,
+      'README.md': `# ${name}
+
+Starter SwiftUI app built with VibeBackbone.
+
+## Run
+
+1. Create an iOS App project in Xcode.
+2. Add the files from \`Sources/App/\` to the app target.
+3. Set \`API_URL\` in your app config (Info.plist / xcconfig).
+4. Build and run.
+`,
+    }),
   },
 
   compose: {
@@ -359,8 +386,37 @@ object Env {
 }
 `,
     },
-    files: () => ({}),
-    note: 'Layout only: create the Android project in Android Studio and merge this source tree.',
+    files: ({ name }) => ({
+      'app/src/main/kotlin/app/MainActivity.kt': `package app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.Text
+import app.core.Env
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Env.validate()
+        setContent {
+            Text("${name} is ready. Start building.")
+        }
+    }
+}
+`,
+      'README.md': `# ${name}
+
+Starter Android (Jetpack Compose) app built with VibeBackbone.
+
+## Run
+
+1. Create an Android app project in Android Studio (Compose template).
+2. Copy the files from \`app/src/main/kotlin/app/\` into your app module.
+3. Set \`API_URL\` in your build config.
+4. Build and run.
+`,
+    }),
   },
 
   go: {
@@ -569,10 +625,22 @@ use axum::{routing::get, Router};
 #[tokio::main]
 async fn main() {
     let cfg = env::Env::load();
-    let app = Router::new().route("/healthz", get(|| async { "ok" }));
+    let app = Router::new()
+        .route("/healthz", get(|| async { "ok" }))
+        .route("/", get(|| async { "${name} is ready. Start building." }));
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
+`,
+      'README.md': `# ${name}
+
+Starter backend built with Rust (Axum) and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+cargo run
+\`\`\`
 `,
     }),
   },
