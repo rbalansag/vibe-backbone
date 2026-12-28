@@ -11,13 +11,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [go, rust-axum, static-site]
+        stack: [go, rust-axum, static-site, python-script, fastapi, node-script, nuxt, webgpu, pygame]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+      - uses: actions/setup-python@v5
+        if: contains('python-script fastapi pygame', matrix.stack)
+        with:
+          python-version: '3.12'
       - uses: actions/setup-go@v5
         if: matrix.stack == 'go'
         with:
@@ -44,5 +48,29 @@ jobs:
             static-site)
               node "$ROOT/packages/cli/bin/vibe-backbone.js" init site-demo --yes --platform web --stack static-site --arch flat --design none --domain none --no-docker --no-git
               test -f site-demo/public/index.html
+              ;;
+            python-script)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init py-demo --yes --platform backend --stack python-script --arch layered --design none --domain none --no-docker --no-git
+              cd py-demo && python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m app.main
+              ;;
+            fastapi)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init fastapi-demo --yes --platform backend --stack fastapi --arch layered --design swagger-openapi --domain none --no-docker --no-git
+              cd fastapi-demo && python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -c "from app.main import app; print('ok')"
+              ;;
+            node-script)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init node-demo --yes --platform backend --stack node-script --arch layered --design none --domain none --no-docker --no-git
+              cd node-demo && npm install && npm run build
+              ;;
+            nuxt)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init nuxt-demo --yes --platform web --stack nuxt --arch layered --design tailwind-shadcn --domain none --no-docker --no-git
+              cd nuxt-demo && npm install && npm run build
+              ;;
+            webgpu)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init webgpu-demo --yes --platform game --stack webgpu --arch layered --design engine-ui --domain none --no-docker --no-git
+              cd webgpu-demo && npm install && npm run build
+              ;;
+            pygame)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init pygame-demo --yes --platform game --stack pygame --arch layered --design engine-ui --domain none --no-docker --no-git
+              cd pygame-demo && python -m venv .venv && .venv/bin/pip install -r requirements.txt && SDL_VIDEODRIVER=dummy .venv/bin/python -c "import pygame; print('ok')"
               ;;
           esac
