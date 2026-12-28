@@ -10,7 +10,7 @@ import { loadIndex } from '../lib/indexer.js';
 import { writeStatus } from '../lib/project-state.js';
 import { wantsJson, printResult } from '../lib/output.js';
 import { makeResult, emitResult } from '../lib/result.js';
-import { checkToolchain } from '../lib/toolchains.js';
+import { checkToolchain, installMissingTools } from '../lib/toolchains.js';
 import { readFile } from 'node:fs/promises';
 
 const HELP = `Usage: vibe-backbone doctor [--json] [--fix]
@@ -20,7 +20,7 @@ Check if your project looks healthy (rules, config, env, git).`;
 export async function doctor(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' }, json: { type: 'boolean' }, fix: { type: 'boolean' } } }));
+    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' }, json: { type: 'boolean' }, fix: { type: 'boolean' }, 'install-tools': { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) { console.log(HELP); return; }
 
@@ -160,10 +160,17 @@ export async function doctor(argv) {
 
   // advanced systems toolchain checks
   const stackId = config.stack || config.project?.stack;
-  const tc = checkToolchain(stackId);
+  let tc = checkToolchain(stackId);
   if (tc.checks.length) {
     if (tc.missing.length === 0) ok(`Toolchain ready (${stackId}).`);
-    else for (const m of tc.missing) warn(`Missing toolchain: ${m.name} (needed for ${stackId}).`, `install ${m.cmd}`);
+    else {
+      for (const m of tc.missing) warn(`Missing toolchain: ${m.name}. Install: ${m.installCmd || m.cmd}`, m.installCmd || `install ${m.cmd}`);
+      if (values['install-tools']) {
+        const inst = await installMissingTools(stackId, { dryRun: false });
+        for (const a of inst.actions) ok(`Tool install ${a.tool}: ${a.status} (${a.detail})`);
+        tc = inst.toolchain;
+      }
+    }
   }
 
   const state = issues.length > 0 ? 'needs_fix' : warnings.length > 0 ? 'ready' : 'ready';

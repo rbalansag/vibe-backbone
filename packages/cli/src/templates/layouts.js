@@ -1326,6 +1326,7 @@ npm run dev
   },
 
   'c-cli': {
+    track: 'advanced',
     label: 'C (Makefile CLI/systems starter)',
     lang: 'C',
     root: 'src',
@@ -1341,6 +1342,7 @@ npm run dev
   },
 
   'cpp-cmake': {
+    track: 'advanced',
     label: 'C++ (CMake starter)',
     lang: 'C++',
     root: 'src',
@@ -1356,6 +1358,7 @@ npm run dev
   },
 
   'rust-cli': {
+    track: 'advanced',
     label: 'Rust CLI/systems starter',
     lang: 'Rust',
     root: 'src',
@@ -1371,6 +1374,7 @@ npm run dev
   },
 
   verilog: {
+    track: 'advanced',
     label: 'Verilog (FPGA/processor starter)',
     lang: 'Verilog',
     root: 'src',
@@ -1386,6 +1390,7 @@ npm run dev
   },
 
   'os-barebones': {
+    track: 'advanced',
     label: 'OS barebones (C/ASM starter, experimental)',
     lang: 'C/ASM',
     root: 'src',

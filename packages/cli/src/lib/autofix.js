@@ -4,7 +4,8 @@ import { loadConfig } from './config.js';
 import { loadRulesPackage, syncRules } from './rules.js';
 import { syncSkills } from './skills.js';
 import { buildIndex } from './indexer.js';
-import { ensureVbDir, writeStatus, readJsonFile, vbPath, SKILLS_FILE } from './project-state.js';
+import { ensureVbDir, writeStatus } from './project-state.js';
+import { checkToolchain, installMissingTools } from './toolchains.js';
 
 export async function detectProject(cwd) {
   const hasConfig = await fs.pathExists(path.join(cwd, 'vibe-backbone.config.json'));
@@ -19,7 +20,7 @@ export async function detectProject(cwd) {
   return { hasConfig, hasAny, kind: hasConfig ? 'vibebackbone' : hasAny ? 'existing' : 'empty' };
 }
 
-export async function applySafeFixes(cwd, { dryRun = false } = {}) {
+export async function applySafeFixes(cwd, { dryRun = false, installTools = false } = {}) {
   const actions = [];
   const issues = [];
   const detected = await detectProject(cwd);
@@ -69,6 +70,17 @@ export async function applySafeFixes(cwd, { dryRun = false } = {}) {
     actions.push({ id: 'build_index', status: dryRun ? 'suggested' : 'applied', detail: 'Project index updated.' });
   } catch (e) {
     issues.push({ code: 'INDEX_ERROR', message: e.message, safeFix: true });
+  }
+
+  // toolchain check (advanced systems stacks)
+  const tc = checkToolchain(config.stack || config.project?.stack);
+  if (tc.missing.length) {
+    if (installTools) {
+      const inst = await installMissingTools(tc.stack, { dryRun });
+      for (const a of inst.actions) actions.push({ id: 'install_tool', status: a.status, detail: `${a.tool}: ${a.detail}` });
+    } else {
+      for (const m of tc.missing.filter(x=>!x.optional)) issues.push({ code: 'TOOLCHAIN_MISSING', message: `Missing ${m.name}. Install: ${m.installCmd || m.cmd}`, safeFix: false, installCmd: m.installCmd || null });
+    }
   }
 
   await ensureVbDir(cwd);

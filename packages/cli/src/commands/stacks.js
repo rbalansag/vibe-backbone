@@ -22,7 +22,9 @@ export async function stacks(argv = []) {
   if (json) { printResult({ json: true, data: result }); return; }
   console.log('VibeBackbone stacks (MVP / Production options available)\n');
   for (const [platform, def] of Object.entries(PLATFORMS)) {
-    console.log(`${def.label}:`);
+    const isAdvanced = platform === 'systems';
+    if (isAdvanced && !showAdvanced) continue;
+    console.log(`${def.label}${isAdvanced ? ' [advanced]' : ''}:`);
     for (const id of def.stacks) {
       const s = STACKS[id];
       if (s) console.log(`  - ${id} (${s.label})`);

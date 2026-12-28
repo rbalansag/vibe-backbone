@@ -6,7 +6,7 @@ import { detectProject, applySafeFixes } from '../lib/autofix.js';
 
 export async function start(argv) {
   let values;
-  try { ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } })); }
+  try { ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, 'install-tools': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } })); }
   catch (e) { throw new CliError(e.message); }
   if (values.help) { console.log('Usage: vibe-backbone start [--dry-run] [--json]\n\nCheck your project and apply safe fixes automatically.'); return; }
   const cwd = process.cwd();
@@ -26,7 +26,7 @@ export async function start(argv) {
     return;
   }
 
-  const out = await applySafeFixes(cwd, { dryRun: !!values['dry-run'] });
+  const out = await applySafeFixes(cwd, { dryRun: !!values['dry-run'], installTools: !!values['install-tools'] });
   const result = makeResult({
     ok: out.state !== 'blocked',
     command: 'start',
