@@ -106,7 +106,7 @@ test('init + doctor + check works for static-site starter', () => {
 
   const doctor = run(['doctor'], proj);
   assert.equal(doctor.status, 0, doctor.stderr + doctor.stdout);
-  assert.match(doctor.stdout, /Project looks healthy|No unsaved changes|Git project ready/);
+  assert.match(doctor.stdout, /npx serve public/);
 });
 
 test('init + doctor + check works for go starter', () => {
