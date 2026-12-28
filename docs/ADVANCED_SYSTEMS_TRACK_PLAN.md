@@ -1,7 +1,7 @@
-# VibeBackbone Advanced Systems Track Plan (HOLD)
+# VibeBackbone Advanced Systems Track Plan
 
-Status: **HOLD (planned)**
-Date: 2026-12-28
+Status: **CODE-SIDE MVP (opt-in, 2026-12-28)**  
+Date: 2026-12-28  
 Owner: vibe-backbone
 
 ## Goal
@@ -14,104 +14,59 @@ Default stays simple. Advanced track is opt-in.
 - Advanced users: can choose systems track explicitly.
 - Never force systems toolchains on normal users.
 - Missing toolchain => clear blocked message + install hint + next command.
+- Toolchain install is explicit opt-in only (`--install-tools`); no hidden installs.
 
 ## Build-your-own-x coverage target
 
-| Category | Track | Starter stack (planned) | Status now |
+| Category | Status now | Starter stack(s) in VibeBackbone | Notes |
 |---|---|---|---|
-| 3D Renderer | advanced/graphics | C++ (CMake) + optional webgpu starter | webgpu starter exists |
-| AI Model | app/advanced | python-script/fastapi | starter exists (no ML deps) |
-| Augmented Reality | advanced/mobile | expo/swiftui/compose + AR recipe | mobile starter exists |
-| BitTorrent Client | advanced/network | go/rust/python/node | starters exist |
-| Blockchain/Crypto | advanced/network | go/rust/python/node | starters exist |
-| Bot | app | python/node/go | starters exist |
-| Command-Line Tool | app/advanced | go/rust/python/node | starters exist |
-| Database | advanced/systems | c/cpp/rust/go | go/rust exist |
-| Distributed System | advanced/backend | go/rust/node/python | starters exist |
-| Docker | advanced/systems | go/c | go exists |
-| Emulator/VM | advanced/systems | c/rust | not scaffolded |
-| Front-end Framework/Library | app/web | node/next/nuxt | starters exist |
-| Game | game | pygame/godot/unity/webgpu | starters exist |
-| Git | advanced/tools | go/rust/python | starters exist |
-| Memory Allocator | advanced/systems | c | not scaffolded |
-| Network Stack | advanced/systems | c/rust | not scaffolded |
-| Neural Network | app/advanced | python-script | starter exists |
-| OS | advanced/systems | c/asm/rust | not scaffolded |
-| Physics Engine | advanced/game | c/cpp/rust/js | partial |
-| Processor | advanced/hardware | verilog | not scaffolded |
-| Programming Language | advanced/tools | go/rust/python/node | starters exist |
-| Regex Engine | advanced/tools | go/rust/python/node | starters exist |
-| Shell | advanced/systems | c/rust/go | partial |
-| Template Engine | app/advanced | node/python/go/rust | starters exist |
-| Text Editor | advanced/tools | c/rust/go | partial |
-| Visual Recognition System | app/advanced | python-script | starter exists |
-| Voxel Engine | advanced/graphics | cpp/webgpu | webgpu exists |
-| Web Browser | advanced/systems | cpp/rust | not scaffolded |
-| Web Server | app/backend | node-api/fastapi/go/rust-axum | starters exist |
+| 3D Renderer | supported/starter | `cpp-cmake`, `webgpu`, `pygame` | Native graphics libs are external. |
+| AI Model | starter | `python-script`, `fastapi` | No ML/GPU scaffold. |
+| Augmented Reality | starter | `expo`, `swiftui`, `compose` | No ARKit/ARCore scaffold. |
+| BitTorrent Client | starter | `go`, `rust-cli`, `node-script`, `python-script` | Protocol implementation is user code. |
+| Blockchain/Crypto | starter | `go`, `rust-cli`, `node-api`, `python-script` | Starter only. |
+| Bot | starter | `python-script`, `node-script`, `go` | No bot framework prewired. |
+| Command-Line Tool | starter | `go`, `rust-cli`, `python-script`, `node-script` | Starter only. |
+| Database | starter | `c-cli`, `cpp-cmake`, `rust-cli`, `go` | Storage engine is user code. |
+| Distributed System | starter | `go`, `rust-cli`, `node-api`, `python-script` | Starter only. |
+| Docker | starter | `go`, `c-cli`, `rust-cli` | Linux namespace/runtime toolchain external. |
+| Emulator/VM | starter | `c-cli`, `rust-cli` | Systems toolchain external. |
+| Front-end Framework / Library | starter | `node-script`, `nextjs`, `nuxt` | JS/TS starter. |
+| Game | supported | `pygame`, `webgpu`, `godot`, `unity` | Existing game starters. |
+| Git | starter | `go`, `rust-cli`, `python-script` | Starter only. |
+| Memory Allocator | starter | `c-cli` | C toolchain required. |
+| Network Stack | starter | `c-cli`, `rust-cli` | Low-level networking setup external. |
+| Neural Network | starter | `python-script` | No ML framework scaffold. |
+| Operating System | starter (experimental) | `os-barebones`, `c-cli` | Bootloader/cross-compiler/QEMU external. |
+| Physics Engine | starter | `cpp-cmake`, `c-cli`, `webgpu` | Engine code is user code. |
+| Processor | starter | `verilog` | iverilog/verilator toolchain external. |
+| Programming Language | starter | `go`, `rust-cli`, `python-script`, `node-script` | Starter only. |
+| Regex Engine | starter | `go`, `rust-cli`, `python-script`, `node-script` | Starter only. |
+| Shell | starter | `c-cli`, `rust-cli`, `go` | Starter only. |
+| Template Engine | starter | `node-script`, `python-script`, `go`, `rust-cli` | Starter only. |
+| Text Editor | starter | `c-cli`, `cpp-cmake`, `rust-cli` | TUI/GUI libs external. |
+| Visual Recognition System | starter | `python-script` | CV/ML deps external. |
+| Voxel Engine | starter | `webgpu`, `unity`, `godot` | Engine code is user code. |
+| Web Browser | starter | `cpp-cmake`, `rust-cli` | Browser engine libs/toolchain external. |
+| Web Server | supported | `node-api`, `fastapi`, `go`, `rust-axum` | Existing backend starters. |
 
-## UX design (keep simple)
+## What shipped (code-side)
+- S1 Catalog/routing (MVP): `systems` platform + advanced stacks in catalog; `vb stacks --advanced --json` includes BYOX map; docs map added.
+- S2 Systems starter templates: `c-cli`, `cpp-cmake`, `rust-cli`, `verilog`, `os-barebones` (experimental).
+- S3 Toolchain detection + doctor: `lib/toolchains.js`; `doctor/start/fix` report missing tools and install commands; `--install-tools` attempts install (opt-in).
+- S4 Run/build/gates (MVP): run/build detection for make/cmake/cargo/verilog; gate runner includes make/cmake/cargo checks.
+- S5 Index/map (MVP): indexer parses C/C++/Rust/Verilog/ASM extensions + basic symbol regex.
+- S6 CI/docs (MVP): template matrix includes c-cli/cpp-cmake/rust-cli/verilog (ubuntu-available).
 
-### Default (vibe coder)
-- `vb new` / `vb start` unchanged.
-- No systems toolchain noise.
-
-### Advanced (opt-in)
-- `vb stacks --advanced` shows systems/low-level tracks.
-- `vb new my-os --track systems --stack c-kernel --yes` (example).
-- `vb recipes --track build-your-own-x` (or docs index) shows build-your-own-x mapping.
-- `doctor/start` only checks advanced toolchains when project track is systems/advanced.
-
-## Implementation slices (when resumed)
-
-### S1 — Catalog + routing
-- Add track metadata: `simple` (default) vs `advanced`.
-- Add build-your-own-x category map (docs + machine-readable JSON).
-- Keep default help/stacks focused on simple tracks; advanced behind flag.
-
-Acceptance:
-- Default `vb help`/`vb stacks` unchanged for normal users.
-- `vb stacks --advanced --json` lists advanced tracks.
-
-### S2 — Systems starter templates
-- Add minimal templates: `c-cli`, `cpp-cmake`, `rust-cli` (if distinct), `c-kernel-barebones` (experimental), `verilog-blinky`.
-- Each template includes README/run/build/test commands and toolchain requirements.
-
-Acceptance:
-- `vb new` can scaffold each template with `--yes`.
-- Generated project has clear run/build command.
-
-### S3 — Toolchain detection + doctor
-- Detect required tools by stack (gcc/clang/make/cmake/qemu/nasm/verilator/cargo/go/python/node).
-- `doctor/start` returns blocked + install hint + next command.
-
-Acceptance:
-- Missing tool gives actionable message, no crash.
-
-### S4 — Run/build/quality adapters
-- Add command adapters for make/cmake/cargo/go/python/node/verilator.
-- Gate runner supports systems stack scripts/checks.
-
-Acceptance:
-- `vb run --once --json` reports correct command or blocked reason.
-- `vb quality --json` skips unavailable tools.
-
-### S5 — Index/map support
-- Parse/index `.c .h .cpp .hpp .rs .go .py .js .ts .v .sv .asm .s`.
-- Improve symbol extraction for C/C++/Rust/Verilog.
-
-Acceptance:
-- `vb map` finds main/kernel/parser/render symbols in sample systems projects.
-
-### S6 — CI/docs
-- Add matrix smoke for available ubuntu toolchains (c/cpp/rust/go/python/node).
-- Add build-your-own-x recipe index mapped to VibeBackbone commands.
-
-Acceptance:
-- Ubuntu-available systems starters smoke in CI.
-- Docs show “simple by default, advanced optional”.
+## Still left
+- Add explicit `--track` UX and richer per-category `vb new` recipes (optional; platform+stack already works).
+- Better starter READMEs/commands for OS boot (qemu/cross-compiler), emulator, browser, DB.
+- Deeper gate adapters per systems stack (tests/lint/sanitizers/format).
+- Deeper symbol parsing/graph for C/C++/Rust/Verilog.
+- Real toolchain validation on machines with required tools (qemu, verilator/iverilog, cross-compilers, GUI/ML SDKs).
 
 ## Safety / scope
-- No auto-install of system toolchains.
+- No hidden toolchain install. Only explicit `--install-tools`.
 - No destructive setup.
 - Experimental systems templates marked experimental.
-- Do not degrade default vibe-coder onboarding.
+- Default vibe-coder onboarding unchanged.

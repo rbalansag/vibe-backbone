@@ -5,6 +5,7 @@ Machine-first commands for coding agents. Use `--json` where supported.
 ## Detect / fix
 ```bash
 vb start --json
+vb start --install-tools --json
 vb fix --json
 vb doctor --json
 vb doctor --install-tools --json
