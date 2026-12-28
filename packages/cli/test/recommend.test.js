@@ -54,3 +54,9 @@ test('recommends python script for scraper', () => {
   assert.equal(r.platform, 'backend');
   assert.equal(r.stack, 'python-script');
 });
+
+test('recommends node script for worker', () => {
+  const r = recommendSetup('a node worker to process jobs');
+  assert.equal(r.platform, 'backend');
+  assert.equal(r.stack, 'node-script');
+});

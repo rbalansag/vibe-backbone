@@ -87,6 +87,12 @@ export function recommendSetup(description) {
     arch = 'layered';
     design = 'none';
     reason = 'A simple Python script is a good fit for automation or data work.';
+  } else if (has(text, ['node script', 'typescript script', 'javascript script', 'node worker', 'background worker'])) {
+    platform = 'backend';
+    stack = 'node-script';
+    arch = 'layered';
+    design = 'none';
+    reason = 'A simple Node.js script is a good fit for automation or background work.';
   } else if (has(text, ['cli tool', 'command line', 'terminal tool', 'script'])) {
     platform = 'backend';
     stack = 'go';

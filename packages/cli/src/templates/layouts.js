@@ -6,7 +6,7 @@ export const PLATFORMS = {
   web: { label: 'Web (Full-Stack)', stacks: ['nextjs', 'nuxt'] },
   mobile: { label: 'Mobile Cross-Platform', stacks: ['flutter', 'expo'] },
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
-  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script'] },
+  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script', 'node-script'] },
   game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu'] },
 };
 
@@ -536,6 +536,61 @@ go run ./cmd/server
     }),
   },
 
+  'node-script': {
+    label: 'Node.js Script (TypeScript)',
+    lang: 'TypeScript',
+    root: 'src',
+    dirs: [],
+    ts: true,
+    envExample: 'APP_ENV=development\n',
+    env: {
+      path: 'src/env.ts',
+      content: `import { z } from "zod";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+
+const schema = z.object({
+  APP_ENV: z.enum(["development", "test", "production"]).default("development"),
+});
+
+export const env = createEnvValidator(schema);
+`,
+    },
+    files: ({ name }) => ({
+      'package.json': tsPackage({
+        name,
+        deps: {},
+        devDeps: { typescript: '^5.6.3', '@types/node': '^20.14.0', tsx: '^4.19.0' },
+        scripts: { dev: 'tsx watch src/index.ts', build: 'tsc', start: 'node dist/index.js' },
+      }),
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', outDir: 'dist', rootDir: 'src', strict: true, esModuleInterop: true, skipLibCheck: true },
+        include: ['src']
+      }, null, 2) + '\n',
+      'src/index.ts': `import { env } from "./env.js";
+
+async function main() {
+  console.log("${name} is ready. Start building.", { env: env.APP_ENV });
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+`,
+      'README.md': `# ${name}
+
+Starter Node.js script built with VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+`,
+    }),
+  },
+
   fastapi: {
     label: 'FastAPI (Python)',
     lang: 'Python',
@@ -996,6 +1051,7 @@ export const GITIGNORE_BY_STACK = {
   fastapi: ['__pycache__/', '.venv/', '*.pyc'],
   'node-api': ['node_modules/', 'dist/'],
   'python-script': ['__pycache__/', '.venv/', '*.pyc'],
+  'node-script': ['node_modules/', 'dist/'],
   'rust-axum': ['target/'],
   unity: ['Library/', 'Temp/', 'Logs/', 'obj/', 'UserSettings/'],
   godot: ['.godot/', '*.translation'],
