@@ -1,0 +1,48 @@
+name: Template Matrix
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 18 * * *'
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [go, rust-axum, static-site]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-go@v5
+        if: matrix.stack == 'go'
+        with:
+          go-version: '1.22'
+      - uses: dtolnay/rust-toolchain@stable
+        if: matrix.stack == 'rust-axum'
+      - run: npm ci
+      - run: npm run build
+      - name: Smoke
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          TMP="$(mktemp -d)"
+          cd "$TMP"
+          case "${{ matrix.stack }}" in
+            go)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init go-demo --yes --platform backend --stack go --arch layered --design none --domain none --no-docker --no-git
+              cd go-demo && go build ./cmd/server
+              ;;
+            rust-axum)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init rust-demo --yes --platform backend --stack rust-axum --arch layered --design none --domain none --no-docker --no-git
+              cd rust-demo && cargo build
+              ;;
+            static-site)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init site-demo --yes --platform web --stack static-site --arch flat --design none --domain none --no-docker --no-git
+              test -f site-demo/public/index.html
+              ;;
+          esac

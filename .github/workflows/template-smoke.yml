@@ -26,10 +26,22 @@ jobs:
           TMP="$(mktemp -d)"
           cd "$TMP"
           node "$ROOT/packages/cli/bin/vibe-backbone.js" init web-demo --yes --platform web --stack nextjs --arch layered --design tailwind-shadcn --domain none --no-docker --no-git
-          cd web-demo && npm install && npm run build
+          cd web-demo && node "$ROOT/packages/cli/bin/vibe-backbone.js" start --json >/tmp/start.json && npm install && npm run build
           cd "$TMP"
           node "$ROOT/packages/cli/bin/vibe-backbone.js" init api-demo --yes --platform backend --stack node-api --arch layered --design none --domain none --no-docker --no-git
-          cd api-demo && npm install && npm run build
+          cd api-demo && node "$ROOT/packages/cli/bin/vibe-backbone.js" start --json >/tmp/start-api.json && npm install && npm run build
           cd "$TMP"
           node "$ROOT/packages/cli/bin/vibe-backbone.js" init py-demo --yes --platform backend --stack python-script --arch layered --design none --domain none --no-docker --no-git
-          cd py-demo && python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m app.main
+          cd py-demo && node "$ROOT/packages/cli/bin/vibe-backbone.js" start --json >/tmp/start-py.json && python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m app.main
+      - name: Smoke adopt existing project
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          TMP="$(mktemp -d)"
+          mkdir -p "$TMP/existing" && cd "$TMP/existing"
+          cat > package.json <<'JSON'
+          {"name":"existing","private":true,"type":"module","scripts":{"dev":"node index.js"},"dependencies":{"express":"^4.19.0"}}
+          JSON
+          echo "console.log('ok')" > index.js
+          node "$ROOT/packages/cli/bin/vibe-backbone.js" adopt --json >/tmp/adopt.json
+          node "$ROOT/packages/cli/bin/vibe-backbone.js" start --json >/tmp/adopt-start.json
