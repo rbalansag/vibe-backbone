@@ -30,3 +30,9 @@ test('recommends backend for chatbot api', () => {
   assert.equal(r.platform, 'backend');
   assert.equal(r.stack, 'fastapi');
 });
+
+test('recommends go for cli tool', () => {
+  const r = recommendSetup('a command line tool for files');
+  assert.equal(r.platform, 'backend');
+  assert.equal(r.stack, 'go');
+});

@@ -78,6 +78,18 @@ export function recommendSetup(description) {
     arch = has(text, ['simple', 'landing page']) ? 'flat' : 'feature-based';
     design = 'tailwind-shadcn';
     reason = 'A web app with Next.js is a good default for most products.';
+  } else if (has(text, ['cli tool', 'command line', 'terminal tool', 'script'])) {
+    platform = 'backend';
+    stack = 'go';
+    arch = 'layered';
+    design = 'none';
+    reason = 'A small Go command-line tool is simple to build and share.';
+  } else if (has(text, ['data pipeline', 'etl', 'scraper', 'automation bot'])) {
+    platform = 'backend';
+    stack = 'fastapi';
+    arch = 'layered';
+    design = 'swagger-openapi';
+    reason = 'A Python backend is a good fit for data work and automation.';
   } else if (has(text, ['desktop', 'windows app', 'mac app'])) {
     platform = 'web';
     stack = 'nextjs';
