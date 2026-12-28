@@ -24,12 +24,11 @@ export async function fix(argv) {
       : [{ label: 'Run project', command: 'vb run' }],
     learn: [{ title: 'Simple help', command: 'vb help' }],
   });
+  const lines = [result.summary];
+  for (const a of out.actions) lines.push(`- ${a.status}: ${a.detail}`);
+  for (const i of out.issues) lines.push(`- issue: ${i.message}`);
+  const text = lines.join('\n');
   if (json) await emitResult({ cwd, json: true, command: 'fix', result });
-  else {
-    console.log(result.summary);
-    for (const a of out.actions) console.log(`- ${a.status}: ${a.detail}`);
-    for (const i of out.issues) console.log(`- issue: ${i.message}`);
-    console.log(`Next step: ${result.next[0].command}`);
-  }
+  else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
   if (out.state === 'blocked') process.exitCode = 1;
 }

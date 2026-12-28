@@ -28,7 +28,7 @@ export async function build(argv) {
   if (values.help) { console.log('Usage: vibe-backbone build [--background] [--json]\n\nBuild project for production.'); return; }
   const cwd = process.cwd();
   const run = detectBuild(cwd);
-  if (!run) { const data = { ok: false, command: 'build', state: 'no_build', message: 'No build command detected.' }; printResult({ json: wantsJson(argv), data, text: data.message }); process.exitCode = 1; return; }
+  if (!run) { const data = { ok: false, command: 'build', state: 'no_build', summary: 'No build command detected.', next: [{ label: 'Check setup', command: 'vb doctor' }] }; printResult({ json: wantsJson(argv), data, text: data.summary }); process.exitCode = 1; return; }
   await ensureVbDir(cwd);
   const logFile = vbPath(cwd, 'logs', 'build.log');
   await writeStatus(cwd, { state: 'building', build: { status: 'building', command: run.name, startedAt: new Date().toISOString() } });
@@ -36,18 +36,18 @@ export async function build(argv) {
     const out = fs.openSync(logFile, 'a');
     const child = spawn(run.cmd, run.args, { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
     child.unref();
-    const data = { ok: true, command: 'build', state: 'building', background: true, pid: child.pid, log: logFile, run: run.name };
+    const data = { ok: true, command: 'build', state: 'building', background: true, pid: child.pid, log: logFile, run: run.name, next: [{ label: 'Check status', command: 'vb status' }] };
     printResult({ json: wantsJson(argv), data, text: `Build started in background (${run.name}).` });
     return;
   }
   try {
     execSync([run.cmd, ...run.args].join(' '), { cwd, stdio: 'inherit', env: process.env });
-    const data = { ok: true, command: 'build', state: 'ready', run: run.name, finishedAt: new Date().toISOString() };
+    const data = { ok: true, command: 'build', state: 'ready', run: run.name, finishedAt: new Date().toISOString(), next: [{ label: 'Deploy', command: 'vb deploy' }, { label: 'Save to GitHub', command: 'vb save' }] };
     await writeStatus(cwd, { state: 'ready', build: { status: 'ready', command: run.name, finishedAt: data.finishedAt } });
     printResult({ json: wantsJson(argv), data, text: `Build ready (${run.name}).` });
   } catch (e) {
     await writeStatus(cwd, { state: 'build_failed', build: { status: 'failed', command: run.name, finishedAt: new Date().toISOString() } });
-    const data = { ok: false, command: 'build', state: 'build_failed', run: run.name };
+    const data = { ok: false, command: 'build', state: 'build_failed', run: run.name, next: [{ label: 'Fix issues', command: 'vb fix' }, { label: 'Check details', command: 'vb doctor' }] };
     printResult({ json: wantsJson(argv), data, text: `Build failed (${run.name}).` });
     process.exitCode = 1;
   }

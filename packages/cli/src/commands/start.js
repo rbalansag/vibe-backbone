@@ -15,13 +15,15 @@ export async function start(argv) {
 
   if (detected.kind === 'empty') {
     const result = makeResult({ ok: false, command: 'start', state: 'blocked', summary: 'This folder has no project yet.', issues: [{ code: 'NO_PROJECT', message: 'No project found in this folder.', safeFix: false }], next: [{ label: 'Create a new project', command: 'vb new my-app' }], learn: [{ title: 'Simple help', command: 'vb help' }] });
-    if (json) await emitResult({ cwd, json: true, command: 'start', result }); else { console.log(result.summary); console.log('Next step: vb new my-app'); }
+    const text = result.summary;
+    if (json) await emitResult({ cwd, json: true, command: 'start', result }); else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
     process.exitCode = 1;
     return;
   }
   if (detected.kind === 'existing') {
     const result = makeResult({ ok: false, command: 'start', state: 'needs_fix', summary: 'Project found, but VibeBackbone is not set up yet.', issues: [{ code: 'NOT_ADOPTED', message: 'Existing project needs VibeBackbone setup.', safeFix: true }], next: [{ label: 'Set up this project', command: 'vb adopt' }], learn: [{ title: 'What adopt does', command: 'vb help' }] });
-    if (json) await emitResult({ cwd, json: true, command: 'start', result }); else { console.log(result.summary); console.log('Next step: vb adopt'); }
+    const text = result.summary;
+    if (json) await emitResult({ cwd, json: true, command: 'start', result }); else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
     process.exitCode = 1;
     return;
   }
@@ -37,12 +39,10 @@ export async function start(argv) {
     next: out.state === 'ready' ? [{ label: 'Run project', command: 'vb run' }] : [{ label: 'Fix project', command: 'vb fix' }],
     learn: [{ title: 'Simple help', command: 'vb help' }],
   });
-  if (json) await emitResult({ cwd, json: true, command: 'start', result });
-  else {
-    console.log(result.summary);
-    if (out.actions.length) { console.log('What changed:'); for (const a of out.actions) console.log(`- ${a.detail}`); }
-    if (out.issues.length) { console.log('Needs attention:'); for (const i of out.issues) console.log(`- ${i.message}`); }
-    console.log(`Next step: ${result.next[0].command}`);
-  }
+  const lines = [result.summary];
+  if (out.actions.length) { lines.push('What changed:'); for (const a of out.actions) lines.push(`- ${a.detail}`); }
+  if (out.issues.length) { lines.push('Needs attention:'); for (const i of out.issues) lines.push(`- ${i.message}`); }
+  const text = lines.join('\n');
+  if (json) await emitResult({ cwd, json: true, command: 'start', result }); else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
   if (out.state === 'blocked') process.exitCode = 1;
 }

@@ -124,12 +124,10 @@ export async function adopt(argv) {
     detected,
     structure,
   });
+  const lines = [result.summary, 'What changed:'];
+  for (const a of actions) lines.push(`- ${a.status}: ${a.detail}`);
+  if (issues.length) { lines.push('Needs attention:'); for (const i of issues) lines.push(`- ${i.message}`); }
+  const text = lines.join('\n');
   if (json) await emitResult({ cwd, json: true, command: 'adopt', result });
-  else {
-    console.log(result.summary);
-    console.log('What changed:');
-    for (const a of actions) console.log(`- ${a.status}: ${a.detail}`);
-    if (issues.length) { console.log('Needs attention:'); for (const i of issues) console.log(`- ${i.message}`); }
-    console.log('Next step: vb start');
-  }
+  else { const { printResult } = await import('../lib/output.js'); printResult({ json: false, data: result, text }); }
 }

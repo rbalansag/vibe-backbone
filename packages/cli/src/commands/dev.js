@@ -60,7 +60,7 @@ export async function dev(argv) {
     ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' }, background: { type: 'boolean' }, 'no-setup': { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
-    console.log('Usage: vibe-backbone dev [--once] [--no-app] [--build] [--json]\n\nStart app + background index watcher. Agent-first.');
+    console.log('Usage: vibe-backbone dev [--once] [--no-app] [--build] [--background] [--no-setup] [--json]\n\nStart app + background index watcher. Agent-first.');
     return;
   }
   const cwd = process.cwd();
@@ -81,16 +81,16 @@ export async function dev(argv) {
     child.unref();
     await setWorkerPid(cwd, 'supervisor', { pid: child.pid, kind: 'dev', log: logFile, command: run?.name || null });
     await writeStatus(cwd, { state: 'running', mode: 'dev-background', run: run?.name || null, workers: { supervisor: { pid: child.pid, state: 'running', log: logFile } } });
-    const data = { ok: true, command: 'dev', state: 'running', background: true, pid: child.pid, log: logFile, run: run?.name || null, next: [{ label: 'Status', command: 'vb status --json' }, { label: 'Stop', command: 'vb stop' }] };
-    if (wantsJson(argv)) printResult({ json: true, data }); else console.log(`Dev started in background (pid ${child.pid}). Log: ${logFile}`);
+    const data = { ok: true, command: 'dev', state: 'running', summary: `Dev started in background (pid ${child.pid}).`, background: true, pid: child.pid, log: logFile, run: run?.name || null, next: [{ label: 'Check status', command: 'vb status' }, { label: 'Stop', command: 'vb stop' }] };
+    printResult({ json: wantsJson(argv), data, text: `Dev started in background (pid ${child.pid}). Log: ${logFile}` });
     return;
   }
   await buildIndex(cwd);
   await writeStatus(cwd, { state: 'running', mode: 'dev', run: run?.name || null, issues: [] });
 
   if (values.once) {
-    const data = { ok: true, command: 'dev', state: 'ready', once: true, run: run?.name || null, summary: run ? `Ready to run: ${run.name}` : 'No app command detected.', next: run ? [{ label: 'Run app', command: run.name }] : [], learn: [{ title: 'Simple help', command: 'vb help' }] };
-    if (wantsJson(argv)) printResult({ json: true, data }); else console.log(`Dev ready. Run: ${run?.name || 'no app command detected'}`);
+    const data = { ok: true, command: 'dev', state: 'ready', once: true, run: run?.name || null, summary: run ? `Ready to run: ${run.name}` : 'No app command detected.', next: run ? [{ label: 'Run app', command: run.name }, { label: 'Check status', command: 'vb status' }] : [{ label: 'Check setup', command: 'vb doctor' }], learn: [{ title: 'Simple help', command: 'vb help' }] };
+    printResult({ json: wantsJson(argv), data, text: `Dev ready. Run: ${run?.name || 'no app command detected'}` });
     return;
   }
 
@@ -125,11 +125,8 @@ export async function dev(argv) {
   await setWorkerPid(cwd, 'supervisor', { pid: process.pid, kind: 'dev', log: vbPath(cwd, 'logs', 'dev.log') });
   if (appProc?.pid) await setWorkerPid(cwd, 'app', { pid: appProc.pid, kind: 'app', command: run?.name });
   await writeStatus(cwd, { state: 'running', mode: 'dev', workers: { supervisor: { pid: process.pid, state: 'running' }, app: appProc?.pid ? { pid: appProc.pid, state: 'running', command: run?.name } : { state: 'not_started' } } });
-  if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid, workers: (await readPids(cwd)).workers, next: [{ label: 'Stop', command: 'vb stop' }] } });
-  else {
-    console.log(`VibeBackbone dev running.${run ? ` App: ${run.name}` : ' No app command detected.'}`);
-    console.log('Watching files for index updates. Press Ctrl+C to stop.');
-  }
+  const runData = { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid, workers: (await readPids(cwd)).workers, next: [{ label: 'Stop', command: 'Ctrl+C (or vb stop from another terminal)' }, { label: 'Check status', command: 'vb status' }] };
+  printResult({ json: wantsJson(argv), data: runData, text: `VibeBackbone dev running.${run ? ` App: ${run.name}` : ' No app command detected.'}\nWatching files for index updates. Press Ctrl+C to stop.` });
 
   const shutdown = async () => {
     stopWatch();
