@@ -1,54 +1,36 @@
 # VibeBackbone
 
-VibeBackbone (`rbalansag/vibe-backbone`) is the main starting point for building software, for non-developers and for people who vibe-code with AI.
+**Describe what you want. VibeBackbone sets it up, checks it, and keeps it safe.**
 
-A person describes what they want to build. VibeBackbone picks the best tech stack, sets up the project, adds safety rules, and gives the project a solid backbone so it stays secure and organized.
+VibeBackbone is an agent-first CLI for vibe coders, coding agents, and developers. It picks a good stack, creates the project, adds guardrails, and gives you simple commands to fix, run, and ship.
 
-It also generates `VIBEBACKBONE.md`, `AGENTS.md`, and `llms.txt` so any AI coding tool can read the same guardrails.
+- For vibe coders: plain-language setup, safe auto-fix, one next step.
+- For coding agents: `--json` output, project index/map, status reports, stable commands.
+- For real developers: explicit flags, no hidden destructive actions, normal project files.
 
-## Packages
+No star graph. No fluff. Just the tool.
 
-| Package | Purpose |
-| --- | --- |
-| `@rbalansag/vibe-backbone-rules` | Core `.mdc` rules (`01-scaffolding` … `05-telemetry`), domain overlays (`saas`, `e-commerce`, `logistics`, `gaming`), `AGENTS.md`/`llms.txt` templates, and a `manifest.json` |
-| `@rbalansag/vibe-backbone-cli` | Project setup wizard, non-destructive `sync`, and CI `check` (binary: `vibe-backbone`) |
-| `@rbalansag/vibe-backbone-sdk` | Runtime helpers: `createEnvValidator`, `trackTelemetryEvent` (+ offline queue), `getPromptContext` |
+## Start here
 
-## Two tiers
+| Your situation | Command | What happens |
+|---|---|---|
+| I have an idea | `npx @rbalansag/vibe-backbone-cli new my-app` | Recommends a stack, creates the project, adds guardrails/skills/index |
+| I already have a project | `npx @rbalansag/vibe-backbone-cli adopt` | Adds VibeBackbone safely (no overwrites), detects stack, builds index/skills |
+| Something is broken | `npx @rbalansag/vibe-backbone-cli start` | Checks and applies safe fixes automatically, shows next step |
+| I want to run it | `npx @rbalansag/vibe-backbone-cli run` | Runs the project (dev supervisor) |
+| I want to save to GitHub | `npx @rbalansag/vibe-backbone-cli save` | Saves work with git/GitHub CLI (never force-push) |
 
-1. **Machine guardrails** — granular `.mdc` rules injected only when matching files are open (layer boundaries, security/env, design tokens + WCAG AA, domain modeling, telemetry schema).
-2. **Updatable distribution** — rules ship as versioned npm packages. `sync` refreshes `VIBEBACKBONE.md`; `check` fails CI when guardrails drift.
-
-## Goal
-
-Make project setup safe and simple for non-developers and for people vibe-coding with AI. The tool should pick the best tech stack for what the person wants to build, create the project, and keep security and structure in place from the start.
-
-## Save to GitHub (for non-developers)
-
-`vibe-backbone save` helps you save your project to GitHub without knowing git.
-
-- It checks that `git` and GitHub CLI (`gh`) are ready.
-- If this folder is not a git project yet, it sets it up.
-- If there is no GitHub repo connected yet, it can create a private repo for you (after confirmation).
-- If your project is already connected, it saves your changes and pushes them.
-- It never force-pushes.
-
-```bash
-npx @rbalansag/vibe-backbone-cli save
-npx @rbalansag/vibe-backbone-cli save --message "my first version"
-```
-
-## Quick start (non-developer)
+## Quick start (vibe coder)
 
 1. Install Node.js 20+.
-2. Run:
+2. Create a project:
 
 ```bash
 npx @rbalansag/vibe-backbone-cli new my-app
 ```
 
-3. Describe your idea in plain language. VibeBackbone recommends a setup.
-4. Go into your project and start:
+3. Describe your idea in plain language when asked.
+4. Go in and start:
 
 ```bash
 cd my-app
@@ -56,81 +38,119 @@ npx @rbalansag/vibe-backbone-cli start
 npx @rbalansag/vibe-backbone-cli run
 ```
 
-Existing project? In that folder run:
+`start` checks the project and applies safe fixes by default (for example: missing `.env` bootstrap, missing index/skills, guardrail sync). It tells you the next step.
+
+## Existing project
+
+Run this inside your project folder:
 
 ```bash
 npx @rbalansag/vibe-backbone-cli adopt
 npx @rbalansag/vibe-backbone-cli start
 ```
 
-Save to GitHub:
+`adopt` is safe by default:
+- creates missing VibeBackbone files only
+- never overwrites existing source files
+- never overwrites an existing `.env`
+- detects stack with confidence and reports what it changed/skipped
+
+## What VibeBackbone creates
+
+- `VIBEBACKBONE.md` — guardrails for any coding agent
+- `AGENTS.md` and `llms.txt` — agent instructions/context
+- `vibe-backbone.config.json` — project setup
+- `.vibe-backbone/` — local state (`status.json`), skills, index, reports, logs
+- `.env` from `.env.example` when missing (safe bootstrap)
+
+## Commands
+
+Vibe-coder commands:
 
 ```bash
-npx @rbalansag/vibe-backbone-cli save
+vb start                 # check + auto-fix safe issues
+vb run                   # run project
+vb fix                   # apply safe fixes
+vb adopt                 # add to existing project (no overwrites)
+vb new my-app            # create new project
+vb save                  # save to GitHub
 ```
 
-Need help anytime:
+More commands:
 
 ```bash
-npx @rbalansag/vibe-backbone-cli help
+vb check [--ci] [--json]         # check guardrails/env
+vb doctor [--fix] [--json]       # full health check
+vb status [--json]               # machine-readable status
+vb map "where is auth" [--json]  # find relevant files fast
+vb index [--json]                # rebuild local index
+vb skills [sync|list] [--json]   # install/show skills preset
+vb quality [--json]              # quick quality/security checks
+vb build [--background] [--json] # production build
+vb deploy                        # deploy guide
+vb stacks [--json]               # available stacks/options
+vb update [--json]               # update VibeBackbone in project
+vb help [--json]                 # help
 ```
 
-## Stacks and options
+## For coding agents
 
-See [docs/STACKS.md](docs/STACKS.md) for available stacks, MVP vs Production options, and inclusions.
+Use JSON and local state instead of scanning blindly:
 
 ```bash
-npx @rbalansag/vibe-backbone-cli stacks
+vb start --json
+vb status --json
+vb map "env config" --json
+vb doctor --json
+vb quality --json
 ```
 
-## The CLI
+- Read `.vibe-backbone/status.json` for current state.
+- Use `.vibe-backbone/index/index.json` and `vb map` for fast lookup.
+- Skills are installed to `.vibe-backbone/skills/` and `.agents/skills/`.
+- Commands return machine-readable fields (`ok, command, state, summary, issues, actions, artifacts, next, learn`).
 
-```bash
-npx @rbalansag/vibe-backbone-cli init my-app     # setup wizard
-npx @rbalansag/vibe-backbone-cli init my-app --yes --describe "a booking app for my salon"  # non-interactive
-npx @rbalansag/vibe-backbone-cli save             # save your work to GitHub (no git knowledge needed)
-npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom rules untouched)
-npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules
-npx @rbalansag/vibe-backbone-cli doctor           # check if your project looks healthy
-npx @rbalansag/vibe-backbone-cli release-note     # create a simple release note
-```
+## Safe by default
 
-Wizard flow: first describe what you want to build in plain language. VibeBackbone recommends a setup (platform, stack, structure, design) and explains why. You can accept it or choose manually. Manual choices: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Static Website, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Node.js API, Python Script, Node.js Script, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.
-Every prompt can be skipped with a flag (see `vibe-backbone init --help`), e.g.:
+Auto-applied (safe):
+- create `.env` from `.env.example` only when `.env` is missing
+- sync missing/outdated guardrails
+- create/update local index and skills state
+- create missing VibeBackbone files during `adopt`
 
-```bash
-npx @rbalansag/vibe-backbone-cli init api --platform backend --stack go --arch layered --domain logistics --docker --yes
-```
+Not auto-applied:
+- overwrite source files
+- overwrite existing `.env`
+- force git actions / force-push
+- install dependencies or run long tasks unless you ask
 
-## Install
+## Stacks
 
-```bash
-npm i -D @rbalansag/vibe-backbone-cli @rbalansag/vibe-backbone-rules
-npm i @rbalansag/vibe-backbone-sdk zod
-```
+See [docs/STACKS.md](docs/STACKS.md) for supported stacks and MVP/Production options.
 
-Or create a new project directly:
+Supported now includes web (Next.js, Nuxt, static), backend/scripts (FastAPI, Python script, Node API/script, Go, Rust Axum), mobile (Expo, Flutter, SwiftUI, Compose), and game (Unity, Godot, WebGPU/Three.js, pygame).
 
-```bash
-npx @rbalansag/vibe-backbone-cli init my-app
-```
+## Recipes
 
-## Developing this monorepo
+Short, optional guides: [docs/RECIPES.md](docs/RECIPES.md). Default flow is still: `start` -> `run`.
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `@rbalansag/vibe-backbone-cli` | CLI (`vibe-backbone` / `vb`) |
+| `@rbalansag/vibe-backbone-rules` | Guardrails, templates, manifest |
+| `@rbalansag/vibe-backbone-sdk` | Runtime helpers (env/telemetry/prompt context) |
+
+## Development (this repo)
 
 ```bash
 npm ci
-npm run build            # compiles rules (dist/) and the SDK (tsc)
-npm run rules:sync       # refresh generated guardrails
-npm run rules:check      # same drift check CI runs
-npm run change           # add a changeset
+npm run build
+npm run rules:sync
+npm run rules:check
+npm test --workspaces --if-present
 ```
-
-**Rule edits:** after changing anything in `packages/rules/src/`, run `npm run build` and run tests. CI checks build/tests.
-
-## CI/CD
-
-- `ci.yml` — on push/PR to `main`: `npm ci` → build → `vibe-backbone check --ci`.
-- `release.yml` — Changesets action: opens a `chore(release): version packages` PR, or publishes all three packages (fixed versioning) to `npm.pkg.github.com` using `GITHUB_TOKEN` when that PR merges.
 
 ## License
 
