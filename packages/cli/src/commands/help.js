@@ -12,6 +12,7 @@ Do it now (vibe-coder path):
   vb start        Check and fix your project automatically
   vb run          Run your project
   vb fix          Fix safe project issues
+  vb doctor --install-tools  Install missing tools (opt-in)
   vb adopt        Add VibeBackbone to an existing project
   vb save         Save your work to GitHub
 

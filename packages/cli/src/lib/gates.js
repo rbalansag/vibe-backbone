@@ -77,6 +77,18 @@ export async function runGates(cwd, { level = 'fast' } = {}) {
       add({ gate: `npm:${s}`, status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : [`Script failed: npm run ${s}`] });
     }
   }
+  // systems/native builds
+  if (await fs.pathExists(path.join(cwd, 'Makefile'))) {
+    const r = runCmd('make', ['build'], cwd, 180000);
+    add({ gate: 'make:build', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['Make build failed.'] });
+  } else if (await fs.pathExists(path.join(cwd, 'CMakeLists.txt'))) {
+    const r = runCmd('sh', ['-lc', 'cmake -S . -B build && cmake --build build'], cwd, 300000);
+    add({ gate: 'cmake:build', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['CMake build failed.'] });
+  }
+  if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) {
+    const r = runCmd('cargo', ['check'], cwd, 300000);
+    add({ gate: 'cargo:check', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['cargo check failed.'] });
+  }
 
   const issues = results.flatMap(r => r.issues || []);
   const warnings = results.filter(r => r.status === 'warn' || r.status === 'skipped').flatMap(r => r.reason ? [`${r.gate}: ${r.reason}`] : (r.issues || []));

@@ -7,6 +7,7 @@ Machine-first commands for coding agents. Use `--json` where supported.
 vb start --json
 vb fix --json
 vb doctor --json
+vb doctor --install-tools --json
 vb check --json
 ```
 
