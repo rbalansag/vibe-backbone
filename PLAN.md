@@ -36,7 +36,8 @@ A person describes what they want to build in plain language. VibeBackbone picks
 - [x] Update goal/description.
 - [x] Add `vibe-backbone save` for non-developer GitHub save/push flow (first version).
 - [ ] Add clear plain-English docs for install, setup, and save.
-- [ ] Add CI workflow (`.github/workflows/ci.yml`) and release workflow (`.github/workflows/release.yml`).
+- [x] Add CI workflow (`.github/workflows/ci.yml`) and release workflow (`.github/workflows/release.yml`).
+- [x] Add Changesets config (`.changeset/`) for package releases.
 - [ ] Add tests for CLI commands and rule sync/check behavior.
 - [ ] Build and verify: `npm ci && npm run build && npm run rules:check`.
 
