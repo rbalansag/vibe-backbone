@@ -125,13 +125,18 @@ export async function loadIndex(cwd) {
   return await readJsonFile(vbPath(cwd, 'index', 'index.json'));
 }
 
+function splitTokens(s) {
+  return String(s).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9_]+/).filter(Boolean);
+}
 function scoreText(hay, needles) {
   let score = 0;
+  const hayTokens = new Set(splitTokens(hay));
   for (const n of needles) {
     if (!n) continue;
     if (hay === n) score += 8;
     else if (hay.includes(`/${n}`) || hay.includes(`${n}/`)) score += 5;
     else if (hay.includes(n)) score += 3;
+    if (hayTokens.has(n)) score += 2;
   }
   return score;
 }
