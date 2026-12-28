@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [go, rust-axum, static-site, python-script, fastapi, node-script, nuxt, webgpu, pygame]
+        stack: [go, rust-axum, static-site, python-script, fastapi, node-script, nuxt, webgpu, pygame, c-cli, cpp-cmake, rust-cli, verilog]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +28,9 @@ jobs:
           go-version: '1.22'
       - uses: dtolnay/rust-toolchain@stable
         if: matrix.stack == 'rust-axum'
+      - name: Install iverilog
+        if: matrix.stack == 'verilog'
+        run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: npm ci
       - run: npm run build
       - name: Smoke
@@ -72,5 +75,21 @@ jobs:
             pygame)
               node "$ROOT/packages/cli/bin/vibe-backbone.js" init pygame-demo --yes --platform game --stack pygame --arch layered --design engine-ui --domain none --no-docker --no-git
               cd pygame-demo && python -m venv .venv && .venv/bin/pip install -r requirements.txt && SDL_VIDEODRIVER=dummy .venv/bin/python -c "import pygame; print('ok')"
+              ;;
+            c-cli)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init c-demo --yes --platform systems --stack c-cli --arch flat --design none --domain none --no-docker --no-git
+              cd c-demo && make build && ./c-demo
+              ;;
+            cpp-cmake)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init cpp-demo --yes --platform systems --stack cpp-cmake --arch flat --design none --domain none --no-docker --no-git
+              cd cpp-demo && cmake -S . -B build && cmake --build build && ./build/cpp-demo
+              ;;
+            rust-cli)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init rustcli-demo --yes --platform systems --stack rust-cli --arch flat --design none --domain none --no-docker --no-git
+              cd rustcli-demo && cargo run
+              ;;
+            verilog)
+              node "$ROOT/packages/cli/bin/vibe-backbone.js" init v-demo --yes --platform systems --stack verilog --arch flat --design none --domain none --no-docker --no-git
+              cd v-demo && make sim
               ;;
           esac
