@@ -102,6 +102,19 @@ Acceptance:
 ## Hold note
 Do not implement this plan until explicitly resumed. New findings should be appended here.
 
+## MVP alignment (2026-12-28)
+Shipped after this plan was drafted: `start/fix/adopt/run`, standard JSON/report envelope (`lib/result.js`, `.vibe-backbone/reports/`), index v1 with incremental reuse + local cosine scoring, `vb run/dev` MVP supervisor.
+
+Adjustments:
+- **Contract:** all worker/gate/status outputs must reuse the standard envelope and report artifacts; do not invent a second schema.
+- **Embeddings (1):** current baseline is index v1 (keyword/symbol/route + local cosine). Embeddings are v2 additive (`index.version=2`, opt-in). Keep `vb map --json` `matches` compatible.
+- **Supervisor (2):** `vb run` is primary UX; `vb dev` is advanced worker command. Worker health goes in `status.json.workers` and `--json` envelope. Reuse `.vibe-backbone/logs/`.
+- **Gates (3):** integrate with `start/fix/quality` and report envelope. Missing tool => skipped with action hint, not crash.
+- **CI matrix (4):** add smoke for `adopt` idempotency and `start --json` on generated projects.
+- **Publish (5):** external blocker remains (`NPM_TOKEN`, `@rbalansag` npm scope ownership). Code/workflow prep is implementable; real publish verification is blocked until credentials exist.
+- **Repo study status:** done (MVP) = start-here router, next-step, checked/changed/skipped reports, recipes. Still open = deeper agent command cards, per-stack playbooks.
+
+
 ## Repo Study (similar projects)
 
 Source: public README pages fetched 2026-12-28.

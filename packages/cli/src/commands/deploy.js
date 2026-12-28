@@ -2,6 +2,8 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import { parseArgs } from 'node:util';
 import { CliError } from '../lib/errors.js';
+import { wantsJson } from '../lib/output.js';
+import { makeResult, emitResult } from '../lib/result.js';
 
 const HELP = `Usage: vibe-backbone deploy
 
@@ -10,7 +12,7 @@ Show simple next steps for putting your project online.`;
 export async function deploy(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' } } }));
+    ({ values } = parseArgs({ args: argv, options: { help: { type: 'boolean', short: 'h' }, json: { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) { console.log(HELP); return; }
 
@@ -121,6 +123,9 @@ export async function deploy(argv) {
     ];
   }
 
+  const result = makeResult({ command: 'deploy', state: 'ready', summary: `Deploy guide ready for ${target}.`, next: [{ label: 'Save to GitHub', command: 'vb save' }], learn: [{ title: 'Release checklist', doc: 'docs/RELEASE.md' }], target, steps });
+  if (wantsJson(argv)) { await emitResult({ cwd, json: true, command: 'deploy', result }); return; }
   console.log(`Deploy guide (${target})\n`);
   for (const s of steps) console.log(s);
+  console.log('\nNext step: vb save');
 }

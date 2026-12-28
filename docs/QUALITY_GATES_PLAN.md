@@ -94,3 +94,14 @@ Add as new modules/files:
 - `.vibe-backbone/status.json` (results)
 
 No changes required to existing starter project files except reading status/config.
+
+## MVP alignment (2026-12-28)
+Shipped: `start/fix/adopt/run`, `quality --json`, standard JSON envelope, report artifacts in `.vibe-backbone/reports/`, status in `.vibe-backbone/status.json`.
+
+Adjustments:
+- Gate output must use standard envelope/report (`ok,command,state,summary,issues,actions,artifacts,next,learn`).
+- Integrate with commands: `start/fix` (safe fixes + quick checks), `quality` (on-demand), supervisor (background later).
+- Status vocabulary maps to existing states: `running`, `ready`, `needs_fix`, `blocked` (plus `checking/fixing` when active).
+- Missing tool = `skipped` with action hint; not a crash.
+- Agent reads `vb ... --json` or `.vibe-backbone/status.json`; applies only safe fixes by default.
+

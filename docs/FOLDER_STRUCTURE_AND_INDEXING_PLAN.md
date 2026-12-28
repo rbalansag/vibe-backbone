@@ -176,3 +176,13 @@ Example output:
 - Hidden by default.
 - Plain status only: “Finding the right place…” / “Ready”.
 - Debug only: `vb map --details`, `vb status --details`.
+
+## MVP alignment (2026-12-28)
+Shipped: index v1 (`.vibe-backbone/index/index.json`) with files/symbols/routes/counts, mtime/size/hash incremental reuse, local cosine scoring; `vb map --json` returns ranked matches; `start/fix/adopt` build/refresh index.
+
+Adjustments:
+- Treat current single-file `index.json` as v1 baseline. Multi-file split (`files.json/symbols.json/...`) only if measured needed.
+- Keep `vb map --json` `matches` compatible; add envelope fields without breaking existing consumers.
+- `adopt` detects/indexes existing structure but must not auto-migrate/move user files.
+- Structure presets apply to `new` projects and optional future `scaffold feature` command; not forced on adopted repos.
+
