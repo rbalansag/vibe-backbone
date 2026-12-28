@@ -1,0 +1,81 @@
+import { parseArgs } from 'node:util';
+import path from 'node:path';
+import fs from 'fs-extra';
+import { spawn } from 'node:child_process';
+import { CliError } from '../lib/errors.js';
+import { buildIndex } from '../lib/indexer.js';
+import { watchProject } from '../lib/watcher.js';
+import { writeStatus } from '../lib/project-state.js';
+import { loadConfig } from '../lib/config.js';
+import { wantsJson, printResult } from '../lib/output.js';
+
+function detectRun(cwd, config) {
+  const pkgPath = path.join(cwd, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = fs.readJsonSync(pkgPath);
+      const s = pkg.scripts || {};
+      if (s.dev) return { cmd: 'npm', args: ['run', 'dev'], name: 'npm run dev' };
+      if (s.start) return { cmd: 'npm', args: ['run', 'start'], name: 'npm run start' };
+    } catch {}
+  }
+  if (fs.existsSync(path.join(cwd, 'app/main.py'))) {
+    try { const m = fs.readFileSync(path.join(cwd, 'app/main.py'), 'utf8'); if (m.includes('FastAPI')) return { cmd: 'uvicorn', args: ['app.main:app', '--reload'], name: 'uvicorn app.main:app --reload' }; } catch {}
+    return { cmd: 'python3', args: ['-m', 'app.main'], name: 'python -m app.main' };
+  }
+  if (fs.existsSync(path.join(cwd, 'game/main.py'))) return { cmd: 'python3', args: ['-m', 'game.main'], name: 'python -m game.main' };
+  if (fs.existsSync(path.join(cwd, 'go.mod'))) return { cmd: 'go', args: ['run', './cmd/server'], name: 'go run ./cmd/server' };
+  if (fs.existsSync(path.join(cwd, 'Cargo.toml'))) return { cmd: 'cargo', args: ['run'], name: 'cargo run' };
+  if (fs.existsSync(path.join(cwd, 'pubspec.yaml'))) return { cmd: 'flutter', args: ['run'], name: 'flutter run' };
+  if (fs.existsSync(path.join(cwd, 'public/index.html')) && !fs.existsSync(path.join(cwd, 'package.json'))) return { cmd: 'npx', args: ['serve', 'public'], name: 'npx serve public' };
+  if (config?.stack === 'godot') return null;
+  return null;
+}
+
+export async function dev(argv) {
+  let values;
+  try {
+    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' } } }));
+  } catch (e) { throw new CliError(e.message); }
+  if (values.help) {
+    console.log('Usage: vibe-backbone dev [--once] [--no-app] [--json]\n\nStart app + background index watcher. Agent-first.');
+    return;
+  }
+  const cwd = process.cwd();
+  const config = await loadConfig(cwd).catch(() => ({}));
+  const run = values['no-app'] ? null : detectRun(cwd, config);
+  await buildIndex(cwd);
+  await writeStatus(cwd, { state: 'running', mode: 'dev', run: run?.name || null, issues: [] });
+
+  if (values.once) {
+    const data = { ok: true, command: 'dev', state: 'ready', once: true, run: run?.name || null };
+    if (wantsJson(argv)) printResult({ json: true, data }); else console.log(`Dev ready. Run: ${run?.name || 'no app command detected'}`);
+    return;
+  }
+
+  let appProc = null;
+  if (run) {
+    appProc = spawn(run.cmd, run.args, { cwd, stdio: 'inherit', env: process.env });
+    appProc.on('exit', (code) => { writeStatus(cwd, { state: 'app_exited', exitCode: code }).catch(() => {}); });
+  }
+
+  const stopWatch = watchProject(cwd, async (files) => {
+    await buildIndex(cwd);
+    await writeStatus(cwd, { state: 'running', mode: 'dev', lastChange: { files: files.slice(0, 10), at: new Date().toISOString() } });
+  });
+
+  if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid } });
+  else {
+    console.log(`VibeBackbone dev running.${run ? ` App: ${run.name}` : ' No app command detected.'}`);
+    console.log('Watching files for index updates. Press Ctrl+C to stop.');
+  }
+
+  const shutdown = async () => {
+    stopWatch();
+    if (appProc && !appProc.killed) appProc.kill('SIGTERM');
+    await writeStatus(cwd, { state: 'stopped', mode: 'dev' }).catch(() => {});
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}

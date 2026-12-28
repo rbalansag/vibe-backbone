@@ -9,6 +9,7 @@ Easy commands:
   vb map "..."    Find where code lives (for AI/agents)
   vb index        Build project lookup index
   vb skills sync  Install project skills
+  vb dev          Run app + background watcher
   vb save         Save your work to GitHub
   vb stacks       See available stacks and options
   vb deploy       Show how to put your project online

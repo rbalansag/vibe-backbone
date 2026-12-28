@@ -24,6 +24,7 @@ All commands:
   vibe-backbone map "<question>"        Find relevant files fast (for agents)
   vibe-backbone index                   Build/rebuild project lookup index
   vibe-backbone skills [sync|list]      Install/show project skills preset
+  vibe-backbone dev [--once]            Run app + watcher/index (agent-first)
   vibe-backbone release-note            Create a version note
   vibe-backbone deploy                  Deploy guide
   vibe-backbone stacks                  Show stacks/options
@@ -85,6 +86,10 @@ export async function run(argv) {
     case 'skills': {
       const { skills } = await import('./commands/skills.js');
       return skills(rest);
+    }
+    case 'dev': {
+      const { dev } = await import('./commands/dev.js');
+      return dev(rest);
     }
     case 'save':
     case 'github': {
