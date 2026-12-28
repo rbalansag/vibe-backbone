@@ -19,9 +19,19 @@ function runCmd(cmd, args, cwd, timeout = 120000) {
   return { code: r.status, error: r.error?.message };
 }
 
+async function loadGatePolicy(cwd) {
+  const p = path.join(cwd, '.vibe-backbone', 'gates.json');
+  if (await fs.pathExists(p)) return (await fs.readJson(p).catch(() => ({}))) || {};
+  return {};
+}
+
 export async function runGates(cwd, { level = 'fast' } = {}) {
+  const policy = await loadGatePolicy(cwd);
+  if (policy.level) level = policy.level;
+  const disabled = new Set(policy.disable || []);
+  const timeout = Number(policy.timeoutMs) || 180000;
   const results = [];
-  const add = (r) => results.push(r);
+  const add = (r) => { if (!disabled.has(r.gate)) results.push(r); };
 
   // secret pattern scan (always)
   const findings = [];
@@ -52,16 +62,25 @@ export async function runGates(cwd, { level = 'fast' } = {}) {
   for (const t of toolGates) {
     if (t.minLevel === 'ready' && level === 'fast') { add({ gate: t.name, status: 'skipped', issues: [], reason: 'runs in ready level' }); continue; }
     if (!hasCmd(t.cmd)) { add({ gate: t.name, status: 'skipped', issues: [], reason: `${t.cmd} not installed` }); continue; }
-    const r = runCmd(t.cmd, t.args, cwd, 180000);
+    const r = runCmd(t.cmd, t.args, cwd, timeout);
     add({ gate: t.name, status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? [`${t.name} found issues.`] : [] });
   }
 
-  // trivy (deps) on ready
+  // trivy/osv/npm audit (deps) on ready
   if (level !== 'fast') {
     if (!hasCmd('trivy')) add({ gate: 'trivy', status: 'skipped', issues: [], reason: 'trivy not installed' });
     else if (await fs.pathExists(path.join(cwd, 'package-lock.json')) || await fs.pathExists(path.join(cwd, 'requirements.txt'))) {
-      const r = runCmd('trivy', ['fs', '--scanners', 'vuln', '--exit-code', '1', '--severity', 'HIGH,CRITICAL', '.'], cwd, 180000);
+      const r = runCmd('trivy', ['fs', '--scanners', 'vuln', '--exit-code', '1', '--severity', 'HIGH,CRITICAL', '.'], cwd, timeout);
       add({ gate: 'trivy', status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? ['Trivy found high/critical vulnerabilities.'] : [] });
+    }
+    if (!hasCmd('osv-scanner')) add({ gate: 'osv-scanner', status: 'skipped', issues: [], reason: 'osv-scanner not installed' });
+    else {
+      const r = runCmd('osv-scanner', ['-r', '.'], cwd, timeout);
+      add({ gate: 'osv-scanner', status: r.code === 1 ? 'fail' : r.code === 0 ? 'pass' : 'warn', issues: r.code === 1 ? ['osv-scanner found vulnerabilities.'] : [] });
+    }
+    if (await fs.pathExists(path.join(cwd, 'package-lock.json'))) {
+      const r = runCmd('npm', ['audit', '--omit=dev', '--audit-level=high'], cwd, timeout);
+      add({ gate: 'npm-audit', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['npm audit found high vulnerabilities.'] });
     }
   }
 
@@ -73,25 +92,25 @@ export async function runGates(cwd, { level = 'fast' } = {}) {
     for (const s of ['lint', 'typecheck', 'test']) {
       if (!scripts[s]) continue;
       if (level === 'fast' && s === 'test') continue;
-      const r = runCmd('npm', ['run', s, '--silent'], cwd, 180000);
+      const r = runCmd('npm', ['run', s, '--silent'], cwd, timeout);
       add({ gate: `npm:${s}`, status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : [`Script failed: npm run ${s}`] });
     }
   }
   // systems/native builds
   if (await fs.pathExists(path.join(cwd, 'Makefile'))) {
-    const r = runCmd('make', ['build'], cwd, 180000);
+    const r = runCmd('make', ['build'], cwd, timeout);
     add({ gate: 'make:build', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['Make build failed.'] });
   } else if (await fs.pathExists(path.join(cwd, 'CMakeLists.txt'))) {
-    const r = runCmd('sh', ['-lc', 'cmake -S . -B build && cmake --build build'], cwd, 300000);
+    const r = runCmd('sh', ['-lc', 'cmake -S . -B build && cmake --build build'], cwd, Math.max(timeout,300000));
     add({ gate: 'cmake:build', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['CMake build failed.'] });
   }
   if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) {
-    const r = runCmd('cargo', ['check'], cwd, 300000);
+    const r = runCmd('cargo', ['check'], cwd, Math.max(timeout,300000));
     add({ gate: 'cargo:check', status: r.code === 0 ? 'pass' : 'fail', issues: r.code === 0 ? [] : ['cargo check failed.'] });
   }
 
   const issues = results.flatMap(r => r.issues || []);
   const warnings = results.filter(r => r.status === 'warn' || r.status === 'skipped').flatMap(r => r.reason ? [`${r.gate}: ${r.reason}`] : (r.issues || []));
   const failed = results.filter(r => r.status === 'fail');
-  return { ok: failed.length === 0, level, results, issues, warnings, summary: failed.length ? `${failed.length} gate(s) failed.` : 'Quality gates passed.' };
+  return { ok: failed.length === 0, level, policy: { config: '.vibe-backbone/gates.json', disabled: [...disabled] }, results, issues, warnings, summary: failed.length ? `${failed.length} gate(s) failed.` : 'Quality gates passed.' };
 }
