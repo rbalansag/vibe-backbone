@@ -10,10 +10,19 @@ export function vbPath(cwd, ...parts) {
   return path.join(cwd, VB_DIR, ...parts);
 }
 
+const DEFAULT_GATES = {
+  level: 'fast',
+  timeoutMs: 180000,
+  disable: ['zap', 'playwright', 'lighthouse', 'sbom'],
+  note: 'Light default: secrets + dependency/build checks when relevant. No heavy scans. Tools install only when requested.'
+};
+
 export async function ensureVbDir(cwd) {
   await fs.ensureDir(vbPath(cwd));
   await fs.ensureDir(vbPath(cwd, INDEX_DIR));
   await fs.ensureDir(vbPath(cwd, 'logs'));
+  const gates = vbPath(cwd, 'gates.json');
+  if (!(await fs.pathExists(gates))) await writeJsonFile(gates, DEFAULT_GATES);
 }
 
 export async function readJsonFile(file, fallback = null) {
