@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import os from 'node:os';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bin = path.join(root, 'bin', 'vibe-backbone.js');
+
+function run(args, cwd) {
+  return spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8' });
+}
+
+test('init + doctor + check works for nextjs starter', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-smoke-'));
+  const r = run(['init', 'my-app', '--yes', '--platform', 'web', '--stack', 'nextjs', '--arch', 'layered', '--design', 'tailwind-shadcn', '--domain', 'saas', '--no-docker', '--no-git'], tmp);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const proj = path.join(tmp, 'my-app');
+  assert.ok(fs.existsSync(path.join(proj, 'src/app/page.tsx')));
+  assert.ok(fs.existsSync(path.join(proj, 'vibe-backbone.config.json')));
+
+  const check = run(['check'], proj);
+  assert.equal(check.status, 0, check.stderr + check.stdout);
+
+  const doctor = run(['doctor'], proj);
+  assert.equal(doctor.status, 0, doctor.stderr + doctor.stdout);
+  assert.match(doctor.stdout, /Project looks healthy/);
+});
