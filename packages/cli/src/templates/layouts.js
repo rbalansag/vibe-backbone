@@ -102,6 +102,36 @@ export const env = createEnvValidator(schema);
         devDeps: { typescript: '^5.6.3', '@types/node': '^20.14.0', '@types/react': '^19.0.0' },
         scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
       }),
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { target: 'ES2017', lib: ['dom', 'dom.iterable', 'esnext'], allowJs: false, skipLibCheck: true, strict: true, noEmit: true, esModuleInterop: true, module: 'esnext', moduleResolution: 'bundler', resolveJsonModule: true, isolatedModules: true, jsx: 'preserve', incremental: true, plugins: [{ name: 'next' }], paths: { '@/*': ['./src/*'] } },
+        include: ['next-env.d.ts', '**/*.ts', '**/*.tsx', '.next/types/**/*.ts'],
+        exclude: ['node_modules'],
+      }, null, 2) + '\n',
+      'next.config.ts': `import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {};
+
+export default nextConfig;
+`,
+      'src/app/layout.tsx': `export const metadata = { title: "${name}", description: "Built with VibeBackbone" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body style={{ fontFamily: "sans-serif", margin: 0, padding: 24 }}>{children}</body>
+    </html>
+  );
+}
+`,
+      'src/app/page.tsx': `export default function Home() {
+  return (
+    <main>
+      <h1>${name}</h1>
+      <p>Your project is ready. Start building.</p>
+    </main>
+  );
+}
+`,
     }),
   },
 
@@ -210,6 +240,23 @@ export const env = createEnvValidator(schema, {
         devDeps: { typescript: '^5.6.3', '@types/react': '~18.3.12' },
         scripts: { start: 'expo start', android: 'expo start --android', ios: 'expo start --ios' },
       }),
+      'app.json': JSON.stringify({
+        expo: { name, slug: name, version: '1.0.0', orientation: 'portrait', userInterfaceStyle: 'automatic', newArchEnabled: true }
+      }, null, 2) + '\n',
+      'tsconfig.json': JSON.stringify({ extends: 'expo/tsconfig.base', compilerOptions: { strict: true } }, null, 2) + '\n',
+      'App.tsx': `import { SafeAreaView, Text, View } from "react-native";
+
+export default function App() {
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
+        <Text style={{ fontSize: 28, fontWeight: "600" }}>${name}</Text>
+        <Text style={{ marginTop: 8 }}>Your project is ready. Start building.</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+`,
     }),
   },
 
@@ -371,7 +418,7 @@ def get_settings() -> Settings:
         raise SystemExit("Invalid environment configuration: " + names) from e
 `,
     },
-    files: () => ({
+    files: ({ name }) => ({
       'requirements.txt': 'fastapi>=0.115\nuvicorn[standard]>=0.32\npydantic-settings>=2.6\n',
       'app/__init__.py': '',
       'app/core/__init__.py': '',
@@ -380,12 +427,30 @@ def get_settings() -> Settings:
 from app.core.env import get_settings
 
 settings = get_settings()
-app = FastAPI()
+app = FastAPI(title="${name}")
 
 
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"message": "${name} is ready. Start building."}
+`,
+      'README.md': `# ${name}
+
+Starter backend built with FastAPI and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+\`\`\`
 `,
     }),
   },

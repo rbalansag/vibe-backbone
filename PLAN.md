@@ -50,7 +50,7 @@ A person describes what they want to build in plain language. VibeBackbone picks
 
 ### Phase 3 — Full project backbone
 
-- [ ] Generate working starter projects for supported stacks (not only rules).
+- [~] Generate working starter projects for supported stacks (not only rules). First slice done: nextjs, fastapi, expo.
 - [ ] Add security baseline per stack (env, secrets, auth defaults, dependency checks).
 - [ ] Add project health check command (rules, env, git, tests/build basics).
 - [ ] Add guided “publish/deploy” flow for common targets.
