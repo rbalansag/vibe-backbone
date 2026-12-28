@@ -14,11 +14,11 @@ No star graph. No fluff. Just the tool.
 
 | Your situation | Command | What happens |
 |---|---|---|
-| I have an idea | `npx @rbalansag/vibe-backbone-cli new my-app` | Recommends a stack, creates the project, adds guardrails/skills/index |
-| I already have a project | `npx @rbalansag/vibe-backbone-cli adopt` | Adds VibeBackbone safely (no overwrites), detects stack, builds index/skills |
-| Something is broken | `npx @rbalansag/vibe-backbone-cli start` | Checks and applies safe fixes automatically, shows next step |
-| I want to run it | `npx @rbalansag/vibe-backbone-cli run` | Runs the project (dev supervisor) |
-| I want to save to GitHub | `npx @rbalansag/vibe-backbone-cli save` | Saves work with git/GitHub CLI (never force-push) |
+| I have an idea | `vb new my-app` | Recommends a stack, creates the project, adds guardrails/skills/index |
+| I already have a project | `vb adopt` | Adds VibeBackbone safely (no overwrites), detects stack, builds index/skills |
+| Something is broken | `vb start` | Checks and applies safe fixes automatically, shows next step |
+| I want to run it | `vb run` | Runs the project (dev supervisor) |
+| I want to save to GitHub | `vb save` | Saves work with git/GitHub CLI (never force-push) |
 
 ## Quick start (vibe coder)
 
@@ -34,8 +34,8 @@ npx @rbalansag/vibe-backbone-cli new my-app
 
 ```bash
 cd my-app
-npx @rbalansag/vibe-backbone-cli start
-npx @rbalansag/vibe-backbone-cli run
+vb start
+vb run
 ```
 
 `start` checks the project and applies safe fixes by default (for example: missing `.env` bootstrap, missing index/skills, guardrail sync). It tells you the next step.
@@ -45,8 +45,8 @@ npx @rbalansag/vibe-backbone-cli run
 Run this inside your project folder:
 
 ```bash
-npx @rbalansag/vibe-backbone-cli adopt
-npx @rbalansag/vibe-backbone-cli start
+vb adopt
+vb start
 ```
 
 `adopt` is safe by default:
@@ -54,6 +54,8 @@ npx @rbalansag/vibe-backbone-cli start
 - never overwrites existing source files
 - never overwrites an existing `.env`
 - detects stack with confidence and reports what it changed/skipped
+
+No install? Use `npx @rbalansag/vibe-backbone-cli` instead of `vb`.
 
 ## What VibeBackbone creates
 
