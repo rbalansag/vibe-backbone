@@ -53,7 +53,7 @@ export function recommendSetup(description) {
     platform = 'backend';
     arch = 'layered';
     design = 'swagger-openapi';
-    if (has(text, ['python', 'fastapi', 'ai', 'ml', 'data'])) {
+    if (has(text, ['python', 'fastapi', 'ai', 'ml', 'data', 'chatbot', 'llm'])) {
       stack = 'fastapi';
       reason = 'A Python backend is a good fit for APIs, data, or AI work.';
     } else if (has(text, ['go', 'golang', 'fast service', 'high performance'])) {
@@ -66,7 +66,13 @@ export function recommendSetup(description) {
       stack = 'fastapi';
       reason = 'A simple backend API is the safest starting point.';
     }
-  } else if (has(text, ['dashboard', 'admin', 'portal', 'saas', 'website', 'web app', 'landing page', 'shop', 'store'])) {
+  } else if (has(text, ['chat app', 'booking', 'appointment', 'marketplace', 'online store', 'shop', 'store', 'ecommerce', 'e-commerce'])) {
+    platform = 'web';
+    stack = 'nextjs';
+    arch = 'feature-based';
+    design = 'tailwind-shadcn';
+    reason = 'A web app is a good starting point so people can use it right away in a browser.';
+  } else if (has(text, ['dashboard', 'admin', 'portal', 'saas', 'website', 'web app', 'landing page', 'blog'])) {
     platform = 'web';
     stack = 'nextjs';
     arch = has(text, ['simple', 'landing page']) ? 'flat' : 'feature-based';

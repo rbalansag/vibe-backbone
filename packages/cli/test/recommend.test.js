@@ -18,3 +18,15 @@ test('recommends web setup by default', () => {
   const r = recommendSetup('a website for my bakery');
   assert.equal(r.platform, 'web');
 });
+
+test('recommends web app for booking app', () => {
+  const r = recommendSetup('a booking app for my salon');
+  assert.equal(r.platform, 'web');
+  assert.equal(r.stack, 'nextjs');
+});
+
+test('recommends backend for chatbot api', () => {
+  const r = recommendSetup('an ai chatbot api');
+  assert.equal(r.platform, 'backend');
+  assert.equal(r.stack, 'fastapi');
+});
