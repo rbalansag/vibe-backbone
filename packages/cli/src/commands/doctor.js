@@ -109,6 +109,9 @@ export async function doctor(argv) {
   if (await fs.pathExists(path.join(cwd, 'go.mod'))) ok('Run command: go run ./cmd/server');
   if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) ok('Run command: cargo run');
   if (await fs.pathExists(path.join(cwd, 'pubspec.yaml'))) ok('Run command: flutter run');
+  if (await fs.pathExists(path.join(cwd, 'public/index.html')) && !(await fs.pathExists(path.join(cwd, 'package.json')))) {
+    ok('Run command: npx serve public');
+  }
 
   if (problems > 0) {
     console.log(`\nProject check finished with ${problems} problem(s).`);
