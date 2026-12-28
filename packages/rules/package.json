@@ -1,7 +1,7 @@
 {
-  "name": "@rbalansag/rules",
+  "name": "@rbalansag/vibe-backbone-rules",
   "version": "1.0.0",
-  "description": "MDC guardrail rules, AGENTS.md / llms.txt templates, and domain overlays for Mega RAG.",
+  "description": "Guardrail rules, AGENTS.md / llms.txt templates, and domain overlays for VibeBackbone.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,7 +29,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rbalansag/mega-rag.git",
+    "url": "git+https://github.com/rbalansag/vibe-backbone.git",
     "directory": "packages/rules"
   },
   "publishConfig": {

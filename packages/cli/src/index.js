@@ -1,17 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { CliError } from './lib/errors.js';
 
-const HELP = `mega-rag — AI guardrail scaffolding engine
+const HELP = `vibe-backbone — secure project setup for non-developers and vibe-coders
 
 Usage:
-  mega-rag init [name] [options]   Scaffold a new project (interactive wizard)
-  mega-rag sync [--force] [--dry-run]
-                                   Update .cursor/rules from @rbalansag/rules
+  vibe-backbone init [name] [options]   Scaffold a new project (interactive wizard)
+  vibe-backbone sync [--force] [--dry-run]
+                                   Update .cursor/rules from @rbalansag/vibe-backbone-rules
                                    without overwriting custom rules
-  mega-rag check [--ci]            Fail if managed rules drifted or are missing
-  mega-rag --version | --help
+  vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
+  vibe-backbone --version | --help
 
-Run "mega-rag init --help" for init options.`;
+Run "vibe-backbone init --help" for init options.`;
 
 export async function run(argv) {
   const [command, ...rest] = argv;

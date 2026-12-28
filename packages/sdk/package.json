@@ -1,7 +1,7 @@
 {
-  "name": "@rbalansag/sdk",
+  "name": "@rbalansag/vibe-backbone-sdk",
   "version": "1.0.0",
-  "description": "Runtime helpers for Mega RAG projects: env validation, telemetry events, and LLM prompt context.",
+  "description": "Runtime helpers for VibeBackbone projects: env validation, telemetry events, and prompt context.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -39,7 +39,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rbalansag/mega-rag.git",
+    "url": "git+https://github.com/rbalansag/vibe-backbone.git",
     "directory": "packages/sdk"
   },
   "publishConfig": {

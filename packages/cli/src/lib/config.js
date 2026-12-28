@@ -2,7 +2,7 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import { CliError } from './errors.js';
 
-export const CONFIG_FILE = 'mega-rag.config.json';
+export const CONFIG_FILE = 'vibe-backbone.config.json';
 
 export const DEFAULT_CONFIG = {
   version: 1,

@@ -19,7 +19,7 @@ import { renderTemplate, DOCKER_COMPOSE } from '../templates/render.js';
 
 const NAME_RE = /^[a-z0-9][a-z0-9-_]*$/i;
 
-const HELP = `Usage: mega-rag init [name] [options]
+const HELP = `Usage: vibe-backbone init [name] [options]
 
 Runs the interactive wizard. Any option below skips its prompt.
 
@@ -97,7 +97,7 @@ export async function init(argv) {
   }
   const yes = Boolean(values.yes);
 
-  p.intro('🚀 Mega RAG — project scaffolding');
+  p.intro('🚀 VibeBackbone — secure project setup');
 
   // Step 0: name
   let name = positionals[0] ?? values.name;
@@ -213,7 +213,7 @@ export async function init(argv) {
   const stack = STACKS[stackId];
   const steps = [`cd ${name}`];
   if (stack.ts) steps.push('npm install   # needs access to the GitHub Packages registry for @rbalansag/*');
-  steps.push('npx @rbalansag/cli check   # verify guardrails are in sync');
+  steps.push('npx @rbalansag/vibe-backbone-cli check   # verify guardrails are in sync');
   if (stack.note) steps.push(stack.note);
   p.note(steps.join('\n'), 'Next steps');
   p.outro(`Done. ${summary.rules} guardrail rule(s) installed in .cursor/rules/`);
@@ -243,7 +243,7 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
     if (!(await fs.pathExists(file))) await fs.outputFile(file, content);
   }
 
-  // mega-rag.config.json then .cursor/rules via the same sync engine
+  // vibe-backbone.config.json then .cursor/rules via the same sync engine
   const config = {
     version: 1,
     rulesDir: '.cursor/rules',

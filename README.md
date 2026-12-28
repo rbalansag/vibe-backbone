@@ -1,33 +1,41 @@
-# 🚀 Mega RAG: Universal Developer & AI Scaffolding Engine
+# VibeBackbone
 
-Mega RAG (`rbalansag/mega-rag`) turns architectural standards into an automated scaffolding engine and real-time AI guardrail system. It injects glob-triggered rules (`.cursor/rules/*.mdc`), documentation feeds (`llms.txt`), and system blueprints (`AGENTS.md`) into codebases so AI coding agents (Cursor, Claude, Aider) follow your conventions.
+VibeBackbone (`rbalansag/vibe-backbone`) is the main starting point for building software, for non-developers and for people who vibe-code with AI.
+
+A person describes what they want to build. VibeBackbone picks the best tech stack, sets up the project, adds safety rules, and gives the project a solid backbone so it stays secure and organized.
+
+It also injects rule files (`.cursor/rules/*.mdc`), `AGENTS.md`, and `llms.txt` so AI coding tools follow the same rules.
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `@rbalansag/rules` | Core `.mdc` rules (`01-scaffolding` … `05-telemetry`), domain overlays (`saas`, `e-commerce`, `logistics`, `gaming`), `AGENTS.md`/`llms.txt` templates, and a `manifest.json` |
-| `@rbalansag/cli` | `init` wizard, non-destructive `sync`, and CI `check` (binary: `mega-rag`) |
-| `@rbalansag/sdk` | Runtime helpers: `createEnvValidator`, `trackTelemetryEvent` (+ offline queue), `getPromptContext` |
+| `@rbalansag/vibe-backbone-rules` | Core `.mdc` rules (`01-scaffolding` … `05-telemetry`), domain overlays (`saas`, `e-commerce`, `logistics`, `gaming`), `AGENTS.md`/`llms.txt` templates, and a `manifest.json` |
+| `@rbalansag/vibe-backbone-cli` | Project setup wizard, non-destructive `sync`, and CI `check` (binary: `vibe-backbone`) |
+| `@rbalansag/vibe-backbone-sdk` | Runtime helpers: `createEnvValidator`, `trackTelemetryEvent` (+ offline queue), `getPromptContext` |
 
 ## Two tiers
 
 1. **Machine guardrails** — granular `.mdc` rules injected only when matching files are open (layer boundaries, security/env, design tokens + WCAG AA, domain modeling, telemetry schema).
 2. **Updatable distribution** — rules ship as versioned npm packages. `sync` refreshes `.cursor/rules/` without overwriting your custom rules; `check` fails CI when rules drift.
 
+## Goal
+
+Make project setup safe and simple for non-developers and for people vibe-coding with AI. The tool should pick the best tech stack for what the person wants to build, create the project, and keep security and structure in place from the start.
+
 ## The CLI
 
 ```bash
-npx @rbalansag/cli init my-app     # 6-step wizard
-npx @rbalansag/cli sync            # update managed rules (custom rules untouched)
-npx @rbalansag/cli check --ci      # exit 1 on missing/drifted rules
+npx @rbalansag/vibe-backbone-cli init my-app     # setup wizard
+npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom rules untouched)
+npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules
 ```
 
-Wizard steps: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.
-Every prompt can be skipped with a flag (see `mega-rag init --help`), e.g.:
+Current wizard steps: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**. Planned next step: let the tool recommend the best stack from a plain-language project description, so the user does not have to choose.
+Every prompt can be skipped with a flag (see `vibe-backbone init --help`), e.g.:
 
 ```bash
-npx @rbalansag/cli init api --platform backend --stack go --arch layered --domain logistics --docker --yes
+npx @rbalansag/vibe-backbone-cli init api --platform backend --stack go --arch layered --domain logistics --docker --yes
 ```
 
 ## Using the packages (GitHub Packages)
@@ -52,7 +60,7 @@ npm run change           # add a changeset
 
 ## CI/CD
 
-- `ci.yml` — on push/PR to `main`: `npm ci` → build → `mega-rag check --ci`.
+- `ci.yml` — on push/PR to `main`: `npm ci` → build → `vibe-backbone check --ci`.
 - `release.yml` — Changesets action: opens a `chore(release): version packages` PR, or publishes all three packages (fixed versioning) to `npm.pkg.github.com` using `GITHUB_TOKEN` when that PR merges.
 
 ## License

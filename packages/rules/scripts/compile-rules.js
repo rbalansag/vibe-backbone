@@ -119,5 +119,5 @@ export function readRule(slug: string): string;
 );
 
 console.log(
-  `@rbalansag/rules: compiled ${rules.length} rules, ${domains.length} domain overlays, ${templateFiles.length} templates.`,
+  `@rbalansag/vibe-backbone-rules: compiled ${rules.length} rules, ${domains.length} domain overlays, ${templateFiles.length} templates.`,
 );

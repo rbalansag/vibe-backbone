@@ -14,7 +14,7 @@ export async function sync(argv) {
     throw new CliError(e.message);
   }
   if (values.help) {
-    console.log('Usage: mega-rag sync [--force] [--dry-run]\n\n  --force    overwrite managed rules that you edited locally\n  --dry-run  show what would change');
+    console.log('Usage: vibe-backbone sync [--force] [--dry-run]\n\n  --force    overwrite managed rules that you edited locally\n  --dry-run  show what would change');
     return;
   }
 

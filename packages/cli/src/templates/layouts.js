@@ -1,4 +1,4 @@
-// Stack layouts used by `mega-rag init`. Each stack declares its source root, extra
+// Stack layouts used by `vibe-backbone init`. Each stack declares its source root, extra
 // directories, starter files, and an env validator in the stack's own language.
 // Avoid "${" in file contents: they are plain JS template literals.
 
@@ -62,9 +62,9 @@ const tsPackage = ({ name, deps = {}, devDeps = {}, scripts = {} }) =>
       version: '0.1.0',
       private: true,
       type: 'module',
-      scripts: { ...scripts, 'rules:sync': 'mega-rag sync', 'rules:check': 'mega-rag check --ci' },
-      dependencies: { '@rbalansag/sdk': '^1.0.0', zod: '^4.6.7', ...deps },
-      devDependencies: { '@rbalansag/cli': '^1.0.0', '@rbalansag/rules': '^1.0.0', ...devDeps },
+      scripts: { ...scripts, 'rules:sync': 'vibe-backbone sync', 'rules:check': 'vibe-backbone check --ci' },
+      dependencies: { '@rbalansag/vibe-backbone-sdk': '^1.0.0', zod: '^4.6.7', ...deps },
+      devDependencies: { '@rbalansag/vibe-backbone-cli': '^1.0.0', '@rbalansag/vibe-backbone-rules': '^1.0.0', ...devDeps },
     },
     null,
     2,
@@ -83,7 +83,7 @@ export const STACKS = {
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/sdk";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -115,7 +115,7 @@ export const env = createEnvValidator(schema);
     env: {
       path: 'server/utils/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/sdk";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
 
 const schema = z.object({
   DATABASE_URL: z.string().url(),
@@ -190,7 +190,7 @@ dependencies:
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/sdk";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
 
 const schema = z.object({
   EXPO_PUBLIC_API_URL: z.string().url(),
@@ -528,7 +528,7 @@ static func get_value(key: String, fallback: String = "") -> String:
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/sdk";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
 
 const schema = z.object({
   VITE_API_URL: z.string().url(),
