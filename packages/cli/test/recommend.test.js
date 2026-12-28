@@ -36,3 +36,9 @@ test('recommends go for cli tool', () => {
   assert.equal(r.platform, 'backend');
   assert.equal(r.stack, 'go');
 });
+
+test('recommends web for portfolio site', () => {
+  const r = recommendSetup('a personal portfolio website');
+  assert.equal(r.platform, 'web');
+  assert.equal(r.stack, 'nextjs');
+});

@@ -72,7 +72,7 @@ export function recommendSetup(description) {
     arch = 'feature-based';
     design = 'tailwind-shadcn';
     reason = 'A web app is a good starting point so people can use it right away in a browser.';
-  } else if (has(text, ['dashboard', 'admin', 'portal', 'saas', 'website', 'web app', 'landing page', 'blog'])) {
+  } else if (has(text, ['dashboard', 'admin', 'portal', 'saas', 'website', 'web app', 'landing page', 'blog', 'portfolio', 'personal site', 'crm', 'internal tool', 'finance app', 'budget app'])) {
     platform = 'web';
     stack = 'nextjs';
     arch = has(text, ['simple', 'landing page']) ? 'flat' : 'feature-based';
