@@ -27,6 +27,7 @@ More commands:
   vb build        Build for production
   vb stacks       See available stacks and options
   vb deploy       Show how to put your project online
+  vb stacks --advanced  Advanced/systems track (build-your-own-x)
 
 What to do:
 1. New idea: vb new my-app
