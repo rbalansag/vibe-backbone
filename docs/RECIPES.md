@@ -59,3 +59,42 @@ Default: don't read this first. Run `vb start` and follow the next step.
 - Create: `vb new my-api --platform backend --stack go --yes`
 - Run: `go run ./cmd/server` / `cargo run`
 - Fix: `vb start`
+
+## Build-your-own-x starters (advanced, opt-in)
+
+Use `vb stacks --advanced` to see them.
+
+### C (memory allocator / shell / db / emulator starter)
+```bash
+vb new my-c-tool --platform systems --stack c-cli --yes
+cd my-c-tool && vb start --install-tools
+make run
+```
+
+### C++ (renderer / physics / browser / editor starter)
+```bash
+vb new my-cpp-app --platform systems --stack cpp-cmake --yes
+cd my-cpp-app && vb start --install-tools
+cmake -S . -B build && cmake --build build
+```
+
+### Rust CLI/systems
+```bash
+vb new my-rust-tool --platform systems --stack rust-cli --yes
+cd my-rust-tool && vb start --install-tools
+cargo run
+```
+
+### Verilog (processor/FPGA starter)
+```bash
+vb new my-cpu --platform systems --stack verilog --yes
+cd my-cpu && vb start --install-tools
+make sim
+```
+
+### OS barebones (experimental)
+```bash
+vb new my-os --platform systems --stack os-barebones --yes
+cd my-os && vb doctor
+```
+Needs cross-compiler/QEMU/boot tooling (external).

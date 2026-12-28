@@ -124,8 +124,8 @@ export async function deploy(argv) {
   }
 
   const result = makeResult({ command: 'deploy', state: 'ready', summary: `Deploy guide ready for ${target}.`, next: [{ label: 'Save to GitHub', command: 'vb save' }], learn: [{ title: 'Release checklist', doc: 'docs/RELEASE.md' }], target, steps });
+  const text = [`Deploy guide (${target})`, '', ...steps].join('\n');
   if (wantsJson(argv)) { await emitResult({ cwd, json: true, command: 'deploy', result }); return; }
-  console.log(`Deploy guide (${target})\n`);
-  for (const s of steps) console.log(s);
-  console.log('\nNext step: vb save');
+  const { printResult } = await import('../lib/output.js');
+  printResult({ json: false, data: result, text });
 }
