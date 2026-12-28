@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import crypto from 'node:crypto';
 import { ensureVbDir, vbPath, writeJsonFile, readJsonFile, writeStatus } from './project-state.js';
+import { embedTexts } from './embeddings.js';
 
 const IGNORE_DIRS = new Set(['node_modules', '.git', '.vibe-backbone', 'dist', 'build', '.next', '.nuxt', '.venv', 'venv', '__pycache__', '.expo', 'android/build', 'ios/build']);
 const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.swift', '.kt', '.kts', '.dart', '.gd', '.cs', '.vue', '.html', '.css', '.scss', '.md', '.json', '.yaml', '.yml', '.toml']);
@@ -69,6 +70,7 @@ export async function buildIndex(cwd, { incremental = true, embeddingsProvider =
   const symbols = [];
   const routes = [];
   let reused = 0;
+  const toEmbed = [];
   for (const full of files) {
     const r = rel(cwd, full);
     const ext = path.extname(r).toLowerCase();
@@ -93,7 +95,7 @@ export async function buildIndex(cwd, { incremental = true, embeddingsProvider =
     if (route) routes.push({ ...route, feature });
     const syms = extractSymbols(text, r);
     symbols.push(...syms);
-    records.push({
+    const rec = {
       path: r,
       ext,
       feature,
@@ -103,7 +105,23 @@ export async function buildIndex(cwd, { incremental = true, embeddingsProvider =
       symbols: syms.slice(0, 20).map((s) => s.name),
       top: text.slice(0, 300).replace(/\s+/g, ' ').trim(),
       vec: vectorize([r, feature || '', syms.map(x=>x.name).join(' '), text.slice(0, 4000)].join(' ')),
-    });
+    };
+    if (prevFile && prevFile.hash === rec.hash && prevFile.embedding) rec.embedding = prevFile.embedding;
+    records.push(rec);
+    if (embeddingsProvider && embeddingsProvider !== 'none' && !rec.embedding) {
+      toEmbed.push({ rec, text: [r, feature || '', syms.map(x=>x.name).join(' '), rec.top].join(' ').slice(0, 8000) });
+    }
+  }
+  if (embeddingsProvider && embeddingsProvider !== 'none' && toEmbed.length) {
+    try {
+      const out = await embedTexts(toEmbed.map(x => x.text), { provider: embeddingsProvider });
+      if (out.vectors?.length === toEmbed.length) {
+        toEmbed.forEach((x, i) => { x.rec.embedding = out.vectors[i]; });
+      }
+    } catch (e) {
+      // keep local index usable; embeddings are optional
+      for (const x of toEmbed) x.rec.embeddingError = String(e.message || e);
+    }
   }
   // keep deterministic order
   records.sort((a,b)=>a.path.localeCompare(b.path));
@@ -155,18 +173,24 @@ function scoreText(hay, needles) {
   return score;
 }
 
-export async function queryIndex(cwd, question, limit = 8) {
+export async function queryIndex(cwd, question, limit = 8, opts = {}) {
   const index = await loadIndex(cwd);
   if (!index) return { error: 'Index not found. Run: vb index', matches: [] };
   const needles = splitTokens(question);
   const qVec = vectorize(question);
+  let queryEmbedding = null;
+  const provider = opts.embeddingsProvider || process.env.VIBEBACKBONE_EMBEDDINGS || 'none';
+  if (provider && provider !== 'none') {
+    try { const out = await embedTexts([question], { provider }); queryEmbedding = out.vectors?.[0] || null; } catch {}
+  }
   const scored = [];
   for (const f of index.files) {
     const hay = `${f.path} ${f.feature || ''} ${(f.symbols || []).join(' ')} ${f.top || ''}`.toLowerCase();
     let score = scoreText(hay, needles);
     if (f.vec) score += cosine(qVec, f.vec) * 4;
+    if (queryEmbedding && f.embedding) score += cosine(queryEmbedding, f.embedding) * 8;
     if (f.path.includes('route') || f.path.includes('page') || f.path.includes('main')) score += 0.2;
-    if (score > 0) scored.push({ path: f.path, feature: f.feature, score: Number(score.toFixed(3)), reason: `matched: ${needles.filter((n) => hay.includes(n)).slice(0, 5).join(', ') || 'semantic'}` });
+    if (score > 0) scored.push({ path: f.path, feature: f.feature, score: Number(score.toFixed(3)), reason: `matched: ${needles.filter((n) => hay.includes(n)).slice(0, 5).join(', ') || (queryEmbedding && f.embedding ? 'embedding' : 'semantic')}` });
   }
   for (const s of index.symbols || []) {
     const hay = `${s.name} ${s.file} ${s.kind}`.toLowerCase();
