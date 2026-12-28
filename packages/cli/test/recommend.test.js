@@ -60,3 +60,9 @@ test('recommends node script for worker', () => {
   assert.equal(r.platform, 'backend');
   assert.equal(r.stack, 'node-script');
 });
+
+test('recommends static site for simple landing page', () => {
+  const r = recommendSetup('a simple landing page for my business');
+  assert.equal(r.platform, 'web');
+  assert.equal(r.stack, 'static-site');
+});

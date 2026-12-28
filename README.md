@@ -73,7 +73,7 @@ npx @rbalansag/vibe-backbone-cli doctor           # check if your project looks 
 npx @rbalansag/vibe-backbone-cli release-note     # create a simple release note
 ```
 
-Wizard flow: first describe what you want to build in plain language. VibeBackbone recommends a setup (platform, stack, structure, design) and explains why. You can accept it or choose manually. Manual choices: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Node.js API, Python Script, Node.js Script, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.
+Wizard flow: first describe what you want to build in plain language. VibeBackbone recommends a setup (platform, stack, structure, design) and explains why. You can accept it or choose manually. Manual choices: **platform** (Web, Mobile Cross-Platform, Native, Backend, Game) → **framework/language/engine** (Next.js, Nuxt, Static Website, Flutter, Expo, SwiftUI, Compose, Go, FastAPI, Rust Axum, Node.js API, Python Script, Node.js Script, Unity, Godot, WebGPU/Three.js) → **folder architecture** → **design system** → **domain overlay** → **telemetry / docker / git**.
 Every prompt can be skipped with a flag (see `vibe-backbone init --help`), e.g.:
 
 ```bash

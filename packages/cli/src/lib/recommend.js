@@ -75,12 +75,18 @@ export function recommendSetup(description) {
     arch = 'feature-based';
     design = 'tailwind-shadcn';
     reason = 'A web app is a good starting point so people can use it right away in a browser.';
+  } else if (has(text, ['simple website', 'simple landing page', 'one page website', 'static website', 'static site'])) {
+    platform = 'web';
+    stack = 'static-site';
+    arch = 'flat';
+    design = 'none';
+    reason = 'A simple static website is the fastest option. No app build needed.';
   } else if (has(text, ['dashboard', 'admin', 'portal', 'saas', 'website', 'web app', 'landing page', 'blog', 'portfolio', 'personal site', 'crm', 'internal tool', 'finance app', 'budget app'])) {
     platform = 'web';
     stack = 'nextjs';
     arch = has(text, ['simple', 'landing page']) ? 'flat' : 'feature-based';
     design = 'tailwind-shadcn';
-    reason = 'A web app with Next.js is a good default for most products.';
+    reason = 'A web app with Next.js is a good default for most products. People can use it in a browser without installing anything.';
   } else if (has(text, ['data pipeline', 'etl', 'scraper', 'automation bot', 'python script', 'automation script'])) {
     platform = 'backend';
     stack = 'python-script';

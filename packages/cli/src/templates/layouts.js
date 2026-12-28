@@ -3,7 +3,7 @@
 // Avoid "${" in file contents: they are plain JS template literals.
 
 export const PLATFORMS = {
-  web: { label: 'Web (Full-Stack)', stacks: ['nextjs', 'nuxt'] },
+  web: { label: 'Web (Full-Stack)', stacks: ['nextjs', 'nuxt', 'static-site'] },
   mobile: { label: 'Mobile Cross-Platform', stacks: ['flutter', 'expo'] },
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
   backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script', 'node-script'] },
@@ -14,6 +14,10 @@ export const ARCHITECTURES = {
   layered: {
     label: 'Layered / Clean (presentation → application → domain ← infrastructure)',
     dirs: ['presentation', 'application', 'domain', 'infrastructure'],
+  },
+  flat: {
+    label: 'Flat (simple structure, no extra layers)',
+    dirs: [],
   },
   'feature-sliced': {
     label: 'Feature-sliced (app, features, entities, shared)',
@@ -30,6 +34,7 @@ export const DESIGN = {
     { value: 'tailwind-shadcn', label: 'Tailwind v4 + shadcn/ui' },
     { value: 'material3', label: 'Material 3 (MUI)' },
     { value: 'custom', label: 'Custom design tokens' },
+    { value: 'none', label: 'None (simple site)' },
   ],
   mobile: [
     { value: 'material3', label: 'Material 3' },
@@ -201,6 +206,60 @@ Starter web app built with Nuxt and VibeBackbone.
 \`\`\`bash
 npm install
 npm run dev
+\`\`\`
+`,
+    }),
+  },
+
+  'static-site': {
+    label: 'Static Website (HTML/CSS/JS)',
+    lang: 'HTML',
+    root: 'public',
+    dirs: ['public/assets'],
+    ts: false,
+    envExample: 'APP_NAME=my-site\n',
+    env: {
+      path: 'public/env.example.js',
+      content: `// Copy this pattern if you need simple public config.
+// Do not put secrets in frontend files.
+window.APP_CONFIG = {
+  APP_NAME: "my-site",
+};
+`,
+    },
+    files: ({ name }) => ({
+      'public/index.html': `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${name}</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <p class="tag">VibeBackbone</p>
+      <h1>${name}</h1>
+      <p>Your project is ready. Start building.</p>
+    </main>
+  </body>
+</html>
+`,
+      'public/styles.css': `body { font-family: sans-serif; margin: 0; background: #f7f7f2; color: #1f2937; }
+.page { max-width: 720px; margin: 64px auto; padding: 0 24px; }
+.tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; }
+h1 { font-size: 40px; margin: 8px 0; }
+`,
+      'README.md': `# ${name}
+
+Starter static website built with VibeBackbone.
+
+## Run
+
+Open \`public/index.html\` in your browser, or use a simple local server:
+
+\`\`\`bash
+npx serve public
 \`\`\`
 `,
     }),
@@ -1042,6 +1101,7 @@ export const GITIGNORE_BASE = ['.env', '.env.local', '.DS_Store'];
 export const GITIGNORE_BY_STACK = {
   nextjs: ['node_modules/', '.next/', 'dist/'],
   nuxt: ['node_modules/', '.nuxt/', '.output/', 'dist/'],
+  'static-site': ['node_modules/', 'dist/'],
   expo: ['node_modules/', '.expo/', 'dist/'],
   webgpu: ['node_modules/', 'dist/'],
   flutter: ['.dart_tool/', 'build/', '.flutter-plugins*'],

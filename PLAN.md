@@ -50,7 +50,7 @@ A person describes what they want to build in plain language. VibeBackbone picks
 
 ### Phase 3 — Full project backbone
 
-- [x] Generate working starter projects for supported stacks (not only rules). Done: nextjs, fastapi, expo, nuxt, go, flutter, swiftui, kotlin-compose, rust-axum, unity, godot, webgpu, node-api, python-script, node-script.
+- [x] Generate working starter projects for supported stacks (not only rules). Done: nextjs, nuxt, static-site, expo, fastapi, go, flutter, swiftui, kotlin-compose, rust-axum, unity, godot, webgpu, node-api, python-script, node-script.
 - [ ] Add security baseline per stack (env, secrets, auth defaults, dependency checks).
 - [x] Add project health check command (rules, env, git, tests/build basics) (`doctor`).
 - [~] Add guided “publish/deploy” flow for common targets. First slice: `release-note` command.
