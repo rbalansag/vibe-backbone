@@ -250,7 +250,7 @@ export async function init(argv) {
 
   const stack = STACKS[stackId];
   const steps = [`cd ${name}`];
-  if (stack.ts) steps.push('npm install   # needs access to the GitHub Packages registry for @rbalansag/*');
+  if (stack.ts) steps.push('npm install');
   steps.push('npx @rbalansag/vibe-backbone-cli doctor  # check your project');
   steps.push('npx @rbalansag/vibe-backbone-cli save    # save your work to GitHub');
   if (stack.note) steps.push(stack.note);

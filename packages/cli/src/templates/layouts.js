@@ -67,9 +67,9 @@ const tsPackage = ({ name, deps = {}, devDeps = {}, scripts = {} }) =>
       version: '0.1.0',
       private: true,
       type: 'module',
-      scripts: { ...scripts, 'rules:sync': 'vibe-backbone sync', 'rules:check': 'vibe-backbone check --ci' },
-      dependencies: { '@rbalansag/vibe-backbone-sdk': '^1.0.2', zod: '^4.6.7', ...deps },
-      devDependencies: { '@rbalansag/vibe-backbone-cli': '^1.0.2', '@rbalansag/vibe-backbone-rules': '^1.0.2', ...devDeps },
+      scripts: { ...scripts, 'guardrails:sync': 'npx @rbalansag/vibe-backbone-cli sync', 'guardrails:check': 'npx @rbalansag/vibe-backbone-cli check --ci' },
+      dependencies: { zod: '^4.6.7', ...deps },
+      devDependencies: { ...devDeps },
     },
     null,
     2,
@@ -88,7 +88,18 @@ export const STACKS = {
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -166,7 +177,18 @@ Open the app and you should see: "Proof: ${name} is working."
     env: {
       path: 'server/utils/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   DATABASE_URL: z.string().url(),
@@ -369,7 +391,18 @@ flutter run --dart-define-from-file=env.json
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   EXPO_PUBLIC_API_URL: z.string().url(),
@@ -633,7 +666,18 @@ go run ./cmd/server
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   APP_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -757,7 +801,18 @@ uvicorn app.main:app --reload
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   PORT: z.coerce.number().default(3000),
@@ -1201,7 +1256,18 @@ When you press Play, the Output panel should show: Proof: ${name} is working.
     env: {
       path: 'src/env.ts',
       content: `import { z } from "zod";
-import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+function createEnvValidator(schema, opts = {}) {
+  const source = opts.source ?? process.env;
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    const msg = "Invalid environment: " + missing + ". Check .env";
+    if (opts.exit === false) throw new Error(msg);
+    console.error(msg);
+    process.exit(1);
+  }
+  return result.data;
+}
 
 const schema = z.object({
   VITE_API_URL: z.string().url(),
