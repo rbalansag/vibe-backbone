@@ -5,7 +5,7 @@ import { ensureVbDir, vbPath, writeJsonFile, readJsonFile, writeStatus } from '.
 import { embedTexts } from './embeddings.js';
 
 const IGNORE_DIRS = new Set(['node_modules', '.git', '.vibe-backbone', 'dist', 'build', '.next', '.nuxt', '.venv', 'venv', '__pycache__', '.expo', 'android/build', 'ios/build']);
-const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.swift', '.kt', '.kts', '.dart', '.gd', '.cs', '.vue', '.html', '.css', '.scss', '.md', '.json', '.yaml', '.yml', '.toml']);
+const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.swift', '.kt', '.kts', '.dart', '.gd', '.cs', '.vue', '.html', '.css', '.scss', '.md', '.json', '.yaml', '.yml', '.toml', '.c', '.h', '.cpp', '.hpp', '.cc', '.hh', '.v', '.sv', '.asm', '.s', '.ld']);
 
 function rel(cwd, file) { return path.relative(cwd, file).split(path.sep).join('/'); }
 
@@ -34,6 +34,9 @@ function extractSymbols(text, file) {
     if ((m = line.match(/\bfunc\s+([A-Za-z0-9_]+)/))) add('function', m[1], i + 1);
     if ((m = line.match(/\bfn\s+([A-Za-z0-9_]+)/))) add('function', m[1], i + 1);
     if ((m = line.match(/\bstruct\s+([A-Za-z0-9_]+)/))) add('struct', m[1], i + 1);
+    if ((m = line.match(/\bimpl(?:\s*<[^>]+>)?\s+([A-Za-z0-9_]+)/))) add('impl', m[1], i + 1);
+    if ((m = line.match(/\bmodule\s+([A-Za-z0-9_]+)/))) add('module', m[1], i + 1);
+    if ((m = line.match(/^\s*(?:[A-Za-z_][A-Za-z0-9_:\*\s]+)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*\{/))) { if (!['if','for','while','switch','catch'].includes(m[1])) add('function', m[1], i + 1); }
     if ((m = line.match(/\b(?:@app|@router)\.(get|post|put|patch|delete)\((['"])([^'"]+)\2/))) add('route', `${m[1].toUpperCase()} ${m[3]}`, i + 1);
     if ((m = line.match(/\b(?:app|router)\.(get|post|put|patch|delete)\((['"])([^'"]+)\2/))) add('route', `${m[1].toUpperCase()} ${m[3]}`, i + 1);
   }
@@ -74,7 +77,7 @@ export async function buildIndex(cwd, { incremental = true, embeddingsProvider =
   for (const full of files) {
     const r = rel(cwd, full);
     const ext = path.extname(r).toLowerCase();
-    if (!TEXT_EXTS.has(ext) && !r.endsWith('Dockerfile') && !r.endsWith('Makefile')) continue;
+    if (!TEXT_EXTS.has(ext) && !r.endsWith('Dockerfile') && !r.endsWith('Makefile') && !r.endsWith('CMakeLists.txt')) continue;
     let stat;
     try { stat = await fs.stat(full); } catch { continue; }
     if (stat.size > 300_000) continue;
