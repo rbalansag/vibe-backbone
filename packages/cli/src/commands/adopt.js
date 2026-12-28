@@ -12,6 +12,7 @@ import { syncSkills } from '../lib/skills.js';
 import { buildIndex } from '../lib/indexer.js';
 import { renderTemplate } from '../templates/render.js';
 import { PLATFORMS, STACKS, ARCHITECTURES, DOMAINS, DESIGN, GITIGNORE_BASE } from '../templates/layouts.js';
+import { checkStructure } from '../lib/structure.js';
 
 export async function adopt(argv) {
   let values;
@@ -109,6 +110,8 @@ export async function adopt(argv) {
     issues.push({ code: 'INDEX_ERROR', message: e.message, safeFix: true });
   }
 
+  const structure = await checkStructure(cwd, detected.stack);
+  if (structure.missing.length) actions.push({ id: 'structure', status: 'suggested', detail: `Recommended folders missing (not auto-moved): ${structure.missing.join(', ')}` });
   const result = makeResult({
     ok: !issues.some(i => !i.safeFix),
     command: 'adopt',
@@ -119,6 +122,7 @@ export async function adopt(argv) {
     next: [{ label: 'Check project', command: 'vb start' }],
     learn: [{ title: 'Simple help', command: 'vb help' }],
     detected,
+    structure,
   });
   if (json) await emitResult({ cwd, json: true, command: 'adopt', result });
   else {
