@@ -59,7 +59,7 @@ function hashText(text) {
   return crypto.createHash('sha1').update(text).digest('hex');
 }
 
-export async function buildIndex(cwd, { incremental = true } = {}) {
+export async function buildIndex(cwd, { incremental = true, embeddingsProvider = 'none' } = {}) {
   await ensureVbDir(cwd);
   const prev = incremental ? await loadIndex(cwd) : null;
   const prevByPath = new Map((prev?.files || []).map((f) => [f.path, f]));
@@ -112,6 +112,7 @@ export async function buildIndex(cwd, { incremental = true } = {}) {
     generatedAt: new Date().toISOString(),
     root: cwd,
     incremental,
+    embeddingsProvider,
     counts: { files: records.length, symbols: symbols.length, routes: routes.length, reused },
     files: records,
     symbols,

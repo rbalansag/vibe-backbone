@@ -6,10 +6,10 @@ import { wantsJson, printResult } from '../lib/output.js';
 export async function indexProject(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
+    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, embeddings: { type: 'string' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
-    console.log('Usage: vibe-backbone index [--json]\n\nBuild local project index for fast lookup.');
+    console.log('Usage: vibe-backbone index [--json] [--embeddings <none|ollama|openai-compatible>]\n\nBuild local project index for fast lookup.');
     return;
   }
   const index = await buildIndex(process.cwd());
