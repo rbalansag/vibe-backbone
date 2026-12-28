@@ -56,9 +56,13 @@ export async function doctor(argv) {
     else { bad(`Env validator missing (${config.envValidator}).`); problems++; }
   }
 
-  // .env.example
-  if (await fs.pathExists(path.join(cwd, '.env.example'))) ok('.env.example found.');
+  // env files
+  const hasEnvExample = await fs.pathExists(path.join(cwd, '.env.example'));
+  const hasEnv = await fs.pathExists(path.join(cwd, '.env'));
+  if (hasEnvExample) ok('.env.example found.');
   else warn('.env.example not found (optional but recommended).');
+  if (hasEnvExample && !hasEnv) warn('.env not found yet. Copy .env.example to .env and fill in values.');
+  if (hasEnv) ok('.env found.');
 
   // git
   try {
@@ -77,6 +81,17 @@ export async function doctor(argv) {
   for (const f of ['AGENTS.md', 'llms.txt', 'README.md']) {
     if (await fs.pathExists(path.join(cwd, f))) ok(`${f} found.`);
     else warn(`${f} missing.`);
+  }
+
+  // install basics
+  if (await fs.pathExists(path.join(cwd, 'package.json'))) {
+    if (await fs.pathExists(path.join(cwd, 'node_modules'))) ok('Dependencies installed (node_modules found).');
+    else warn('Dependencies not installed yet. Run "npm install".');
+  }
+  if (await fs.pathExists(path.join(cwd, 'requirements.txt'))) {
+    const hasVenv = await fs.pathExists(path.join(cwd, '.venv')) || await fs.pathExists(path.join(cwd, 'venv'));
+    if (hasVenv) ok('Python virtual environment found.');
+    else warn('Python virtual environment not found yet. Create one and install requirements.');
   }
 
   if (problems > 0) {
