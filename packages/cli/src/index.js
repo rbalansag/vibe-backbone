@@ -55,10 +55,13 @@ export async function run(argv) {
       return check(rest);
     }
     case 'doctor':
-    case 'status':
     case 'go': {
       const { doctor } = await import('./commands/doctor.js');
       return doctor(rest);
+    }
+    case 'status': {
+      const { status } = await import('./commands/status.js');
+      return status(rest);
     }
     case 'release-note': {
       const { releaseNote } = await import('./commands/release-note.js');

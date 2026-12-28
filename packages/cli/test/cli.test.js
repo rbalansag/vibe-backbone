@@ -37,10 +37,10 @@ test('help command prints friendly steps', () => {
   assert.match(r.stdout, /vb save/);
 });
 
-test('status alias prints doctor help', () => {
+test('status command prints status help', () => {
   const r = run(['status', '--help']);
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /Check if your project looks healthy/);
+  assert.match(r.stdout, /Show project status/);
 });
 
 test('deploy --help prints deploy usage', () => {
