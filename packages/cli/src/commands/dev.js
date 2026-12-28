@@ -9,6 +9,8 @@ import { writeStatus } from '../lib/project-state.js';
 import { quickQualityCheck } from '../lib/quality.js';
 import { loadConfig } from '../lib/config.js';
 import { wantsJson, printResult } from '../lib/output.js';
+import { ensureVbDir, vbPath } from '../lib/project-state.js';
+import { spawn as spawnProc } from 'node:child_process';
 
 function detectRun(cwd, config) {
   const pkgPath = path.join(cwd, 'package.json');
@@ -33,13 +35,23 @@ function detectRun(cwd, config) {
   return null;
 }
 
+function detectBuild(cwd) {
+  const pkgPath = path.join(cwd, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    try { const pkg = fs.readJsonSync(pkgPath); if (pkg.scripts?.build) return { cmd: 'npm', args: ['run', 'build'], name: 'npm run build' }; } catch {}
+  }
+  if (fs.existsSync(path.join(cwd, 'Cargo.toml'))) return { cmd: 'cargo', args: ['build', '--release'], name: 'cargo build --release' };
+  if (fs.existsSync(path.join(cwd, 'go.mod'))) return { cmd: 'go', args: ['build', './...'], name: 'go build ./...' };
+  return null;
+}
+
 export async function dev(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' } } }));
+    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
-    console.log('Usage: vibe-backbone dev [--once] [--no-app] [--json]\n\nStart app + background index watcher. Agent-first.');
+    console.log('Usage: vibe-backbone dev [--once] [--no-app] [--build] [--json]\n\nStart app + background index watcher. Agent-first.');
     return;
   }
   const cwd = process.cwd();
@@ -60,10 +72,24 @@ export async function dev(argv) {
     appProc.on('exit', (code) => { writeStatus(cwd, { state: 'app_exited', exitCode: code }).catch(() => {}); });
   }
 
+  let buildRunning = false;
+  const buildCmd = values.build ? detectBuild(cwd) : null;
   const stopWatch = watchProject(cwd, async (files) => {
     await buildIndex(cwd);
     const quality = await quickQualityCheck(cwd).catch(() => ({ ok: true, issues: [], warnings: [] }));
     await writeStatus(cwd, { state: quality.ok ? 'running' : 'needs_fix', mode: 'dev', lastChange: { files: files.slice(0, 10), at: new Date().toISOString() }, quality: { ok: quality.ok, issues: quality.issues } });
+    if (buildCmd && quality.ok && !buildRunning) {
+      buildRunning = true;
+      await ensureVbDir(cwd);
+      const out = fs.openSync(vbPath(cwd, 'build.log'), 'a');
+      const child = spawn(buildCmd.cmd, buildCmd.args, { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
+      child.on('exit', async (code) => {
+        buildRunning = false;
+        await writeStatus(cwd, { build: { status: code === 0 ? 'ready' : 'failed', command: buildCmd.name, finishedAt: new Date().toISOString() } }).catch(() => {});
+      });
+      child.unref();
+      await writeStatus(cwd, { build: { status: 'building', command: buildCmd.name, startedAt: new Date().toISOString() } }).catch(() => {});
+    }
   });
 
   if (wantsJson(argv)) printResult({ json: true, data: { ok: true, command: 'dev', state: 'running', run: run?.name || null, pid: process.pid } });
