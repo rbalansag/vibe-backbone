@@ -22,7 +22,7 @@ jobs:
         if: contains('python-script fastapi pygame', matrix.stack)
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         if: matrix.stack == 'go'
         with:
           go-version: '1.22'
