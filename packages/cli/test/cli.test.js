@@ -29,3 +29,22 @@ test('unknown command fails', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr + r.stdout, /Unknown command/);
 });
+
+test('help command prints friendly steps', () => {
+  const r = run(['help']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /What to do:/);
+  assert.match(r.stdout, /vibe-backbone-cli save/);
+});
+
+test('status alias prints doctor help', () => {
+  const r = run(['status', '--help']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Check if your project looks healthy/);
+});
+
+test('deploy --help prints deploy usage', () => {
+  const r = run(['deploy', '--help']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /deploy/i);
+});
