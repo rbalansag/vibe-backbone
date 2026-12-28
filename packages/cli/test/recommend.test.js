@@ -42,3 +42,9 @@ test('recommends web for portfolio site', () => {
   assert.equal(r.platform, 'web');
   assert.equal(r.stack, 'nextjs');
 });
+
+test('recommends node api for typescript backend', () => {
+  const r = recommendSetup('a node typescript api for my app');
+  assert.equal(r.platform, 'backend');
+  assert.equal(r.stack, 'node-api');
+});

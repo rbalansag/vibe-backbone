@@ -62,6 +62,9 @@ export function recommendSetup(description) {
     } else if (has(text, ['rust'])) {
       stack = 'rust-axum';
       reason = 'Rust is a good fit when you want a fast, safe backend.';
+    } else if (has(text, ['node', 'nodejs', 'javascript', 'typescript', 'express'])) {
+      stack = 'node-api';
+      reason = 'A Node.js API is a good fit when you want a simple JavaScript/TypeScript backend.';
     } else {
       stack = 'fastapi';
       reason = 'A simple backend API is the safest starting point.';

@@ -6,7 +6,7 @@ export const PLATFORMS = {
   web: { label: 'Web (Full-Stack)', stacks: ['nextjs', 'nuxt'] },
   mobile: { label: 'Mobile Cross-Platform', stacks: ['flutter', 'expo'] },
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
-  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum'] },
+  backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api'] },
   game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu'] },
 };
 
@@ -605,6 +605,68 @@ uvicorn app.main:app --reload
     }),
   },
 
+  'node-api': {
+    label: 'Node.js API (TypeScript)',
+    lang: 'TypeScript',
+    root: 'src',
+    dirs: ['src/routes'],
+    ts: true,
+    envExample: 'PORT=3000\n' + DB_ENV,
+    env: {
+      path: 'src/env.ts',
+      content: `import { z } from "zod";
+import { createEnvValidator } from "@rbalansag/vibe-backbone-sdk";
+
+const schema = z.object({
+  PORT: z.coerce.number().default(3000),
+  DATABASE_URL: z.string().url(),
+});
+
+export const env = createEnvValidator(schema);
+`,
+    },
+    files: ({ name }) => ({
+      'package.json': tsPackage({
+        name,
+        deps: {},
+        devDeps: { typescript: '^5.6.3', '@types/node': '^20.14.0', tsx: '^4.19.0' },
+        scripts: { dev: 'tsx watch src/index.ts', build: 'tsc', start: 'node dist/index.js' },
+      }),
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', outDir: 'dist', rootDir: 'src', strict: true, esModuleInterop: true, skipLibCheck: true },
+        include: ['src']
+      }, null, 2) + '\n',
+      'src/index.ts': `import http from "node:http";
+import { env } from "./env.js";
+
+const server = http.createServer((req, res) => {
+  if (req.url === "/healthz") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ status: "ok" }));
+    return;
+  }
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ message: "${name} is ready. Start building." }));
+});
+
+server.listen(env.PORT, () => {
+  console.log(\`listening on :\${env.PORT}\`);
+});
+`,
+      'README.md': `# ${name}
+
+Starter Node.js API built with VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+`,
+    }),
+  },
+
   'rust-axum': {
     label: 'Rust (Axum)',
     lang: 'Rust',
@@ -870,6 +932,7 @@ export const GITIGNORE_BY_STACK = {
   compose: ['build/', '.gradle/', 'local.properties'],
   go: ['bin/'],
   fastapi: ['__pycache__/', '.venv/', '*.pyc'],
+  'node-api': ['node_modules/', 'dist/'],
   'rust-axum': ['target/'],
   unity: ['Library/', 'Temp/', 'Logs/', 'obj/', 'UserSettings/'],
   godot: ['.godot/', '*.translation'],
