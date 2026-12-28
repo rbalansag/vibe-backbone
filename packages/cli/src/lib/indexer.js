@@ -1,5 +1,6 @@
 import path from 'node:path';
 import fs from 'fs-extra';
+import crypto from 'node:crypto';
 import { ensureVbDir, vbPath, writeJsonFile, readJsonFile, writeStatus } from './project-state.js';
 
 const IGNORE_DIRS = new Set(['node_modules', '.git', '.vibe-backbone', 'dist', 'build', '.next', '.nuxt', '.venv', 'venv', '__pycache__', '.expo', 'android/build', 'ios/build']);
@@ -54,13 +55,20 @@ function featureFromPath(file) {
   return null;
 }
 
-export async function buildIndex(cwd) {
+function hashText(text) {
+  return crypto.createHash('sha1').update(text).digest('hex');
+}
+
+export async function buildIndex(cwd, { incremental = true } = {}) {
   await ensureVbDir(cwd);
+  const prev = incremental ? await loadIndex(cwd) : null;
+  const prevByPath = new Map((prev?.files || []).map((f) => [f.path, f]));
   const files = [];
   await walk(cwd, files);
   const records = [];
   const symbols = [];
   const routes = [];
+  let reused = 0;
   for (const full of files) {
     const r = rel(cwd, full);
     const ext = path.extname(r).toLowerCase();
@@ -68,6 +76,16 @@ export async function buildIndex(cwd) {
     let stat;
     try { stat = await fs.stat(full); } catch { continue; }
     if (stat.size > 300_000) continue;
+    const prevFile = prevByPath.get(r);
+    if (prevFile && prevFile.mtimeMs === stat.mtimeMs && prevFile.bytes === stat.size) {
+      records.push(prevFile);
+      const cachedSyms = (prev?.symbols || []).filter((s) => s.file === r);
+      symbols.push(...cachedSyms);
+      const cachedRoutes = (prev?.routes || []).filter((x) => x.path === r);
+      routes.push(...cachedRoutes);
+      reused++;
+      continue;
+    }
     let text = '';
     try { text = await fs.readFile(full, 'utf8'); } catch { continue; }
     const feature = featureFromPath(r);
@@ -80,15 +98,20 @@ export async function buildIndex(cwd) {
       ext,
       feature,
       bytes: stat.size,
+      mtimeMs: stat.mtimeMs,
+      hash: hashText(text),
       symbols: syms.slice(0, 20).map((s) => s.name),
       top: text.slice(0, 300).replace(/\s+/g, ' ').trim(),
     });
   }
+  // keep deterministic order
+  records.sort((a,b)=>a.path.localeCompare(b.path));
   const index = {
     version: 1,
     generatedAt: new Date().toISOString(),
     root: cwd,
-    counts: { files: records.length, symbols: symbols.length, routes: routes.length },
+    incremental,
+    counts: { files: records.length, symbols: symbols.length, routes: routes.length, reused },
     files: records,
     symbols,
     routes,
