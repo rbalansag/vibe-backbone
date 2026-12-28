@@ -66,3 +66,9 @@ test('recommends static site for simple landing page', () => {
   assert.equal(r.platform, 'web');
   assert.equal(r.stack, 'static-site');
 });
+
+test('recommends pygame for python pixel rpg', () => {
+  const r = recommendSetup('a python pixel rpg game');
+  assert.equal(r.platform, 'game');
+  assert.equal(r.stack, 'pygame');
+});

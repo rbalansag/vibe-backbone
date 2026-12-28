@@ -10,8 +10,9 @@ const HELP = `Usage: vibe-backbone doctor
 
 Check if your project looks healthy (rules, config, env, git).`;
 
+let warnings = 0;
 function ok(msg) { console.log(`OK  ${msg}`); }
-function warn(msg) { console.log(`WARN  ${msg}`); }
+function warn(msg) { warnings++; console.log(`WARN  ${msg}`); }
 function bad(msg) { console.log(`MISS  ${msg}`); }
 
 export async function doctor(argv) {
@@ -67,14 +68,20 @@ export async function doctor(argv) {
   // git
   try {
     execSync('git rev-parse --is-inside-work-tree', { cwd, stdio: 'ignore' });
-    ok('Git project ready.');
-    try {
-      const status = execSync('git status --porcelain', { cwd, encoding: 'utf8' }).trim();
-      if (status) warn('You have unsaved changes. Run "vibe-backbone save" to save them to GitHub.');
-      else ok('No unsaved changes.');
-    } catch {}
+    const root = execSync('git rev-parse --show-toplevel', { cwd, encoding: 'utf8' }).trim();
+    const sameRepo = path.resolve(root) === path.resolve(cwd);
+    if (!sameRepo) {
+      warn('This folder is inside another git repo (not its own). Run "vibe-backbone save" to set up this project.');
+    } else {
+      ok('Git project ready.');
+      try {
+        const status = execSync('git status --porcelain', { cwd, encoding: 'utf8' }).trim();
+        if (status) warn('You have unsaved changes. Run "vibe-backbone save" to save them to GitHub.');
+        else ok('No unsaved changes.');
+      } catch {}
+    }
   } catch {
-    warn('Not a git project yet. Run "vibe-backbone save" to set it up.');
+    warn('No git repo yet (optional). Run "vibe-backbone save" when you want to save to GitHub.');
   }
 
   // docs
@@ -97,25 +104,36 @@ export async function doctor(argv) {
   if (await fs.pathExists(path.join(cwd, 'requirements.txt'))) {
     const hasVenv = await fs.pathExists(path.join(cwd, '.venv')) || await fs.pathExists(path.join(cwd, 'venv'));
     if (hasVenv) ok('Python virtual environment found.');
-    else warn('Python virtual environment not found yet. Create one and install requirements.');
+    else warn('Python virtual environment not found yet. Run: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt');
     if (await fs.pathExists(path.join(cwd, 'app/main.py'))) {
       try {
         const main = await fs.readFile(path.join(cwd, 'app/main.py'), 'utf8');
         if (main.includes('FastAPI')) ok('Run command: uvicorn app.main:app --reload');
         else ok('Run command: python -m app.main');
       } catch { ok('Run command: python -m app.main'); }
+    } else if (await fs.pathExists(path.join(cwd, 'game/main.py'))) {
+      ok('Run command: python -m game.main');
     }
   }
   if (await fs.pathExists(path.join(cwd, 'go.mod'))) ok('Run command: go run ./cmd/server');
   if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) ok('Run command: cargo run');
-  if (await fs.pathExists(path.join(cwd, 'pubspec.yaml'))) ok('Run command: flutter run');
+  if (await fs.pathExists(path.join(cwd, 'pubspec.yaml'))) {
+    warn('Flutter deps may need install. Run: flutter pub get');
+    ok('Run command: flutter run');
+  }
   if (await fs.pathExists(path.join(cwd, 'public/index.html')) && !(await fs.pathExists(path.join(cwd, 'package.json')))) {
     ok('Run command: npx serve public');
   }
+  if (await fs.pathExists(path.join(cwd, 'project.godot'))) ok('Run: open this folder in Godot 4 and press Play.');
+  if (await fs.pathExists(path.join(cwd, 'Assets/Scripts/Core/Env.cs'))) ok('Run: open this project in Unity Hub, add Assets to your project, then Play.');
+  if (await fs.pathExists(path.join(cwd, 'Sources/App/Core/Env.swift'))) ok('Run: open/create the Xcode project, add Sources/App files, then Run.');
+  if (await fs.pathExists(path.join(cwd, 'app/src/main/kotlin/app/core/Env.kt'))) ok('Run: open/create the Android Studio project, add app/ files, then Run.');
 
   if (problems > 0) {
     console.log(`\nProject check finished with ${problems} problem(s).`);
     process.exitCode = 1;
+  } else if (warnings > 0) {
+    console.log(`\nProject looks healthy, with ${warnings} warning(s).`);
   } else {
     console.log('\nProject looks healthy.');
   }

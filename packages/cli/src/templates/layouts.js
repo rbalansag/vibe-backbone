@@ -7,7 +7,7 @@ export const PLATFORMS = {
   mobile: { label: 'Mobile Cross-Platform', stacks: ['flutter', 'expo'] },
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
   backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script', 'node-script'] },
-  game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu'] },
+  game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu', 'pygame'] },
 };
 
 export const ARCHITECTURES = {
@@ -133,6 +133,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <main>
       <h1>${name}</h1>
       <p>Your project is ready. Start building.</p>
+      <p><strong>Proof:</strong> ${name} is working.</p>
     </main>
   );
 }
@@ -147,6 +148,10 @@ Starter web app built with Next.js and VibeBackbone.
 npm install
 npm run dev
 \`\`\`
+
+## Proof it works
+
+Open the app and you should see: "Proof: ${name} is working."
 `,
     }),
   },
@@ -193,6 +198,7 @@ export const env = createEnvValidator(schema);
   <main style="font-family: sans-serif; padding: 24px">
     <h1>${name}</h1>
     <p>Your project is ready. Start building.</p>
+    <p><strong>Proof:</strong> ${name} is working.</p>
   </main>
 </template>
 `,
@@ -207,6 +213,10 @@ Starter web app built with Nuxt and VibeBackbone.
 npm install
 npm run dev
 \`\`\`
+
+## Proof it works
+
+Open the app and you should see: "Proof: ${name} is working."
 `,
     }),
   },
@@ -217,16 +227,16 @@ npm run dev
     root: 'public',
     dirs: ['public/assets'],
     ts: false,
+    skipArch: true,
     envExample: 'APP_NAME=my-site\n',
-    env: {
-      path: 'public/env.example.js',
-      content: `// Copy this pattern if you need simple public config.
-// Do not put secrets in frontend files.
+    env: ({ name }) => ({
+      path: 'public/app-config.js',
+      content: `// Simple public config. Do not put secrets in frontend files.
 window.APP_CONFIG = {
-  APP_NAME: "my-site",
+  APP_NAME: "${name}",
 };
 `,
-    },
+    }),
     files: ({ name }) => ({
       'public/index.html': `<!doctype html>
 <html lang="en">
@@ -241,7 +251,13 @@ window.APP_CONFIG = {
       <p class="tag">VibeBackbone</p>
       <h1>${name}</h1>
       <p>Your project is ready. Start building.</p>
+      <p id="proof" class="proof">Proof: page loaded.</p>
     </main>
+    <script src="./app-config.js"></script>
+    <script>
+      const name = (window.APP_CONFIG && window.APP_CONFIG.APP_NAME) || "${name}";
+      document.getElementById("proof").textContent = "Proof: " + name + " is working.";
+    </script>
   </body>
 </html>
 `,
@@ -249,6 +265,7 @@ window.APP_CONFIG = {
 .page { max-width: 720px; margin: 64px auto; padding: 0 24px; }
 .tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; }
 h1 { font-size: 40px; margin: 8px 0; }
+.proof { margin-top: 24px; padding: 12px 14px; background: #dcfce7; border: 1px solid #86efac; border-radius: 8px; }
 `,
       'README.md': `# ${name}
 
@@ -261,6 +278,10 @@ Open \`public/index.html\` in your browser, or use a simple local server:
 \`\`\`bash
 npx serve public
 \`\`\`
+
+## Proof it works
+
+When the page loads, you should see: "Proof: ${name} is working."
 `,
     }),
   },
@@ -318,7 +339,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       home: Scaffold(
-        body: Center(child: Text('${name} is ready. Start building.')),
+        body: Center(child: Text('Proof: ${name} is working.')),
       ),
     );
   }
@@ -380,6 +401,7 @@ export default function App() {
       <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
         <Text style={{ fontSize: 28, fontWeight: "600" }}>${name}</Text>
         <Text style={{ marginTop: 8 }}>Your project is ready. Start building.</Text>
+        <Text style={{ marginTop: 16, padding: 12, backgroundColor: "#dcfce7" }}>Proof: ${name} is working.</Text>
       </View>
     </SafeAreaView>
   );
@@ -436,8 +458,14 @@ struct ${name.replace(/[^A-Za-z0-9]/g,'')}App: App {
 
     var body: some Scene {
         WindowGroup {
-            Text("${name} is ready. Start building.")
-                .padding()
+            VStack(spacing: 12) {
+                Text("${name}")
+                    .font(.title)
+                Text("Proof: ${name} is working.")
+                    .padding()
+                    .background(Color.green.opacity(0.2))
+            }
+            .padding()
         }
     }
 }
@@ -492,7 +520,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Env.validate()
         setContent {
-            Text("${name} is ready. Start building.")
+            Text("Proof: ${name} is working.")
         }
     }
 }
@@ -575,7 +603,7 @@ func main() {
 	})
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = w.Write([]byte("${name} is ready. Start building."))
+		_, _ = w.Write([]byte("Proof: ${name} is working."))
 	})
 
 	log.Printf("listening on :%s", cfg.Port)
@@ -628,7 +656,7 @@ export const env = createEnvValidator(schema);
       'src/index.ts': `import { env } from "./env.js";
 
 async function main() {
-  console.log("${name} is ready. Start building.", { env: env.APP_ENV });
+  console.log("Proof: ${name} is working.", { env: env.APP_ENV });
 }
 
 main().catch((err) => {
@@ -701,7 +729,7 @@ def healthz() -> dict[str, str]:
 
 @app.get("/")
 def root() -> dict[str, str]:
-    return {"message": "${name} is ready. Start building."}
+    return {"ok": True, "message": "Proof: ${name} is working."}
 `,
       'README.md': `# ${name}
 
@@ -760,7 +788,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(200, { "content-type": "application/json" });
-  res.end(JSON.stringify({ message: "${name} is ready. Start building." }));
+  res.end(JSON.stringify({ ok: true, message: "Proof: ${name} is working." }));
 });
 
 server.listen(env.PORT, () => {
@@ -821,7 +849,7 @@ settings = get_settings()
 
 
 def main() -> None:
-    print("${name} is ready. Start building.")
+    print("Proof: ${name} is working.")
 
 
 if __name__ == "__main__":
@@ -898,7 +926,7 @@ async fn main() {
     let cfg = env::Env::load();
     let app = Router::new()
         .route("/healthz", get(|| async { "ok" }))
-        .route("/", get(|| async { "${name} is ready. Start building." }));
+        .route("/", get(|| async { "Proof: ${name} is working." }));
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
@@ -912,6 +940,131 @@ Starter backend built with Rust (Axum) and VibeBackbone.
 \`\`\`bash
 cargo run
 \`\`\`
+`,
+    }),
+  },
+
+  pygame: {
+    label: 'Python Pixel RPG (Pygame-CE)',
+    lang: 'Python',
+    root: 'game',
+    dirs: ['assets/sprites', 'assets/maps', 'assets/audio', 'saves', 'tests'],
+    envExample: 'APP_ENV=development\nWINDOW_WIDTH=960\nWINDOW_HEIGHT=540\nDEBUG=true\n',
+    env: {
+      path: 'game/core/env.py',
+      content: `from functools import lru_cache
+
+from pydantic import ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_env: str = "development"
+    window_width: int = 960
+    window_height: int = 540
+    debug: bool = True
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Validate the environment once. Exit with a readable report on failure."""
+    try:
+        return Settings()
+    except ValidationError as e:
+        names = ", ".join(str(err["loc"][0]).upper() for err in e.errors())
+        raise SystemExit("Invalid environment configuration: " + names) from e
+`,
+    },
+    files: ({ name }) => ({
+      'requirements.txt': 'pygame-ce>=2.5.0\npillow>=11.0.0\npydantic-settings>=2.6\n# Optional (add when needed): numpy scipy numba pytmx pyinstaller pytest ruff\n',
+      'game/__init__.py': '',
+      'game/core/__init__.py': '',
+      'game/main.py': `import pygame
+
+from game.core.env import get_settings
+
+settings = get_settings()
+
+
+def main() -> None:
+    pygame.init()
+    screen = pygame.display.set_mode((settings.window_width, settings.window_height))
+    pygame.display.set_caption("${name}")
+    clock = pygame.time.Clock()
+    font = pygame.font.SysFont(None, 36)
+    small = pygame.font.SysFont(None, 24)
+
+    player = pygame.Rect(80, 80, 32, 32)
+    speed = 4
+    running = True
+
+    while running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            player.x -= speed
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+            player.x += speed
+        if keys[pygame.K_UP] or keys[pygame.K_w]:
+            player.y -= speed
+        if keys[pygame.K_DOWN] or keys[pygame.K_s]:
+            player.y += speed
+
+        screen.fill((30, 41, 59))
+        pygame.draw.rect(screen, (250, 204, 21), player)
+        title = font.render("${name}", True, (255, 255, 255))
+        proof = small.render("Proof: game loop is working. Move with arrow keys/WASD.", True, (220, 252, 231))
+        screen.blit(title, (24, 24))
+        screen.blit(proof, (24, 60))
+        pygame.display.flip()
+        clock.tick(60)
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()
+`,
+      'README.md': `# ${name}
+
+Starter Python pixel RPG/game built with Pygame-CE and VibeBackbone.
+
+## MVP (quickest)
+
+This starter includes:
+- Pygame-CE window + game loop
+- Player movement (arrow keys / WASD)
+- Assets folders (sprites/maps/audio)
+- Save folder
+- Env config
+
+## Run
+
+\`\`\`bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m game.main
+\`\`\`
+
+## Proof it works
+
+A window opens and shows: "Proof: game loop is working. Move with arrow keys/WASD."
+You can move the yellow square.
+
+## Production upgrades (when needed)
+
+- Maps: add Tiled maps + \`pytmx\`
+- Save/load: use \`sqlite3\` (or JSON for MVP)
+- Math/sim/perf: add \`numpy\`, \`scipy\`, \`numba\`
+- Media export/recording: install \`ffmpeg\` (system tool)
+- Packaging: \`pyinstaller\`
+- Quality: \`pytest\`, \`ruff\`
 `,
     }),
   },
@@ -958,7 +1111,7 @@ namespace Core
         private void Awake()
         {
             Env.Validate("API_URL");
-            Debug.Log("${name} is ready. Start building.");
+            Debug.Log("Proof: ${name} is working.");
         }
     }
 }
@@ -1010,14 +1163,17 @@ static func get_value(key: String, fallback: String = "") -> String:
 config/name="${name}"
 run/main_scene="res://scenes/main.tscn"
 `,
-      'scenes/main.tscn': `[gd_scene format=3]
+      'scenes/main.tscn': `[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("1_main")
 `,
       'scripts/main.gd': `extends Node2D
 
 func _ready() -> void:
-	print("${name} is ready. Start building.")
+	print("Proof: ${name} is working.")
 `,
       'README.md': `# ${name}
 
@@ -1026,8 +1182,11 @@ Starter Godot project built with VibeBackbone.
 ## Run
 
 1. Open this folder in Godot 4.
-2. Set the main scene if needed.
-3. Press Play.
+2. Press Play.
+
+## Proof it works
+
+When you press Play, the Output panel should show: Proof: ${name} is working.
 `,
     }),
   },
@@ -1075,7 +1234,7 @@ export const env = createEnvValidator(schema, { source, exit: false });
 `,
       'src/main.ts': `const app = document.getElementById('app');
 if (app) {
-  app.innerHTML = '<main style="font-family:sans-serif;padding:24px"><h1>${name}</h1><p>Your project is ready. Start building.</p></main>';
+  app.innerHTML = '<main style="font-family:sans-serif;padding:24px"><h1>${name}</h1><p>Your project is ready. Start building.</p><p style="margin-top:16px;padding:12px;background:#dcfce7;border:1px solid #86efac;border-radius:8px"><strong>Proof:</strong> ${name} is working.</p></main>';
 }
 `,
       'tsconfig.json': JSON.stringify({
@@ -1104,6 +1263,7 @@ export const GITIGNORE_BY_STACK = {
   'static-site': ['node_modules/', 'dist/'],
   expo: ['node_modules/', '.expo/', 'dist/'],
   webgpu: ['node_modules/', 'dist/'],
+  pygame: ['__pycache__/', '.venv/', '*.pyc', 'saves/*.db'],
   flutter: ['.dart_tool/', 'build/', '.flutter-plugins*'],
   swiftui: ['.build/', 'DerivedData/', 'xcuserdata/'],
   compose: ['build/', '.gradle/', 'local.properties'],

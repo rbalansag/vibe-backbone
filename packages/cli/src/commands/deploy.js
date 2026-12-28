@@ -55,13 +55,28 @@ export async function deploy(argv) {
       '4. Run: npx eas build (for app store builds) or share with Expo Go.',
     ];
   } else if (await has('requirements.txt')) {
-    target = 'Python project';
-    steps = [
-      '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
-      '2. Use a Python host (Render, Railway, Fly.io).',
-      '3. Set the start command (for FastAPI: uvicorn app.main:app --host 0.0.0.0 --port $PORT).',
-      '4. Add your .env values in the host settings.',
-    ];
+    const req = await fs.readFile(path.join(cwd, 'requirements.txt'), 'utf8').catch(() => '');
+    const isFastApi = req.includes('fastapi') || await has('app/main.py') && (await fs.readFile(path.join(cwd, 'app/main.py'), 'utf8').catch(() => '')).includes('FastAPI');
+    const isGame = req.includes('pygame') || await has('game/main.py');
+    if (isGame) {
+      target = 'Python game project';
+      steps = [
+        '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
+        '2. Run locally: python -m game.main',
+        '3. When ready to share, package with PyInstaller (optional).',
+        '4. If you need video/audio export, install ffmpeg on the system.',
+      ];
+    } else {
+      target = isFastApi ? 'FastAPI project' : 'Python project';
+      steps = [
+        '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
+        '2. Use a Python host (Render, Railway, Fly.io).',
+        isFastApi
+          ? '3. Set the start command: uvicorn app.main:app --host 0.0.0.0 --port $PORT'
+          : '3. Set the start command: python -m app.main',
+        '4. Add your .env values in the host settings.',
+      ];
+    }
   } else if (await has('go.mod')) {
     target = 'Go project';
     steps = [
@@ -79,11 +94,15 @@ export async function deploy(argv) {
       '4. Add your .env values in the host settings.',
     ];
   } else if (deps.typescript || await has('tsconfig.json')) {
-    target = 'Node.js project';
+    const indexTs = await fs.readFile(path.join(cwd, 'src/index.ts'), 'utf8').catch(() => '');
+    const isServer = indexTs.includes('createServer') || indexTs.includes('listen(');
+    target = isServer ? 'Node.js API project' : 'Node.js script project';
     steps = [
       '1. Save your project to GitHub: npx @rbalansag/vibe-backbone-cli save',
-      '2. Use a Node host (Render, Railway, Fly.io).',
-      '3. Build/start with your package.json scripts (usually npm run build && npm run start).',
+      '2. Use a Node host (Render, Railway, Fly.io) or run it as a worker/cron job.',
+      isServer
+        ? '3. Build/start with your package.json scripts (npm run build && npm run start).'
+        : '3. Build/start with: npm run build && npm run start (or run as a scheduled worker).',
       '4. Add your .env values in the host settings.',
     ];
   } else if (await has('pubspec.yaml')) {

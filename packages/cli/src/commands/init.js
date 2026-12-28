@@ -260,15 +260,18 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
   const archDef = ARCHITECTURES[arch];
   const dirs = new Set(stack.dirs);
 
-  for (const d of archDef.dirs) dirs.add(`${stack.root}/${d}`);
-  if (design !== 'none') dirs.add(`${stack.root}/design/tokens`);
-  if (telemetry) dirs.add(`${stack.root}/telemetry`);
+  if (!stack.skipArch) {
+    for (const d of archDef.dirs) dirs.add(`${stack.root}/${d}`);
+  }
+  if (design !== 'none' && !stack.skipArch) dirs.add(`${stack.root}/design/tokens`);
+  if (telemetry && !stack.skipArch) dirs.add(`${stack.root}/telemetry`);
 
   await fs.ensureDir(target);
   for (const d of dirs) await fs.outputFile(path.join(target, d, '.gitkeep'), '');
 
   // starter files + env validator + .env.example
-  const files = { ...stack.files({ name }), [stack.env.path]: stack.env.content };
+  const envDef = typeof stack.env === 'function' ? stack.env({ name }) : stack.env;
+  const files = { ...stack.files({ name }), [envDef.path]: envDef.content };
   let envExample = stack.envExample;
   if (docker) envExample += 'REDIS_URL=redis://localhost:6379\n';
   files['.env.example'] = envExample;
@@ -285,7 +288,7 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
     rulesDir: '.cursor/rules',
     rules: { include: ['*'], exclude: [] },
     domains: domain === 'none' ? [] : [domain],
-    envValidator: stack.env.path,
+    envValidator: (typeof stack.env === 'function' ? stack.env({ name }) : stack.env).path,
   };
   await writeConfig(target, config);
   const pkg = await loadRulesPackage(target);

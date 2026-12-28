@@ -31,22 +31,27 @@ export function recommendSetup(description) {
     arch = 'layered';
     design = 'material3';
     reason = 'This is an Android app, so Kotlin + Compose fits best.';
-  } else if (has(text, ['game', '3d', 'unity', 'godot', 'webgl', 'three.js'])) {
+  } else if (has(text, ['game', '3d', 'unity', 'godot', 'webgl', 'three.js', 'pygame', 'pixel game', 'rpg'])) {
     platform = 'game';
     if (has(text, ['webgl', 'three', 'browser game'])) {
       stack = 'webgpu-three';
-      arch = 'scene-entity';
-      design = 'minimal-design';
+      arch = 'layered';
+      design = 'engine-ui';
       reason = 'A browser 3D game fits WebGPU/Three.js.';
     } else if (has(text, ['godot'])) {
       stack = 'godot';
-      arch = 'scene-entity';
-      design = 'minimal-design';
+      arch = 'layered';
+      design = 'engine-ui';
       reason = 'Godot is a good fit for this game.';
+    } else if (has(text, ['python', 'pygame', 'pixel', 'rpg', '2d'])) {
+      stack = 'pygame';
+      arch = 'layered';
+      design = 'engine-ui';
+      reason = 'Python + Pygame-CE is a quick way to build a 2D/pixel RPG MVP.';
     } else {
       stack = 'unity';
-      arch = 'scene-entity';
-      design = 'minimal-design';
+      arch = 'layered';
+      design = 'engine-ui';
       reason = 'Unity is a common choice for a full game project.';
     }
   } else if (has(text, ['api', 'backend', 'server', 'database', 'microservice', 'rest'])) {
