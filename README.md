@@ -23,10 +23,26 @@ It also injects rule files (`.cursor/rules/*.mdc`), `AGENTS.md`, and `llms.txt` 
 
 Make project setup safe and simple for non-developers and for people vibe-coding with AI. The tool should pick the best tech stack for what the person wants to build, create the project, and keep security and structure in place from the start.
 
+## Save to GitHub (for non-developers)
+
+`vibe-backbone save` helps you save your project to GitHub without knowing git.
+
+- It checks that `git` and GitHub CLI (`gh`) are ready.
+- If this folder is not a git project yet, it sets it up.
+- If there is no GitHub repo connected yet, it can create a private repo for you (after confirmation).
+- If your project is already connected, it saves your changes and pushes them.
+- It never force-pushes.
+
+```bash
+npx @rbalansag/vibe-backbone-cli save
+npx @rbalansag/vibe-backbone-cli save --message "my first version"
+```
+
 ## The CLI
 
 ```bash
 npx @rbalansag/vibe-backbone-cli init my-app     # setup wizard
+npx @rbalansag/vibe-backbone-cli save             # save your work to GitHub (no git knowledge needed)
 npx @rbalansag/vibe-backbone-cli sync            # update managed rules (custom rules untouched)
 npx @rbalansag/vibe-backbone-cli check --ci      # exit 1 on missing/drifted rules
 ```
