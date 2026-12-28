@@ -169,6 +169,18 @@ export const env = createEnvValidator(schema);
   typescript: { strict: true },
 });
 `,
+      'src/app.vue': `<template>
+  <NuxtPage />
+</template>
+`,
+      'src/pages/index.vue': `<template>
+  <main style="font-family: sans-serif; padding: 24px">
+    <h1>${name}</h1>
+    <p>Your project is ready. Start building.</p>
+  </main>
+</template>
+`,
+      'tsconfig.json': JSON.stringify({ extends: './.nuxt/tsconfig.json' }, null, 2) + '\n',
     }),
   },
 
@@ -206,6 +218,41 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+flutter:
+  uses-material-design: true
+`,
+      'lib/main.dart': `import 'package:flutter/material.dart';
+import 'core/env.dart';
+
+void main() {
+  Env.validate();
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        body: Center(child: Text('${name} is ready. Start building.')),
+      ),
+    );
+  }
+}
+`,
+      'README.md': `# ${name}
+
+Starter Flutter app built with VibeBackbone.
+
+## Run
+
+\`\`\`bash
+flutter pub get
+flutter run --dart-define-from-file=env.json
+\`\`\`
 `,
     }),
   },
@@ -378,10 +425,24 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte("${name} is ready. Start building."))
+	})
 
 	log.Printf("listening on :%s", cfg.Port)
 	log.Fatal(http.ListenAndServe(":"+cfg.Port, mux))
 }
+`,
+      'README.md': `# ${name}
+
+Starter backend built with Go and VibeBackbone.
+
+## Run
+
+\`\`\`bash
+go run ./cmd/server
+\`\`\`
 `,
     }),
   },
