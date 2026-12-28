@@ -14,6 +14,7 @@ Usage:
   vibe-backbone status                  Same as doctor
   vibe-backbone release-note            Create a simple release note
   vibe-backbone deploy                  Show simple steps to put your project online
+  vibe-backbone stacks                  Show available stacks and options
   vibe-backbone help                    Show simple next steps
   vibe-backbone --version | --help
 
@@ -49,6 +50,10 @@ export async function run(argv) {
     case 'deploy': {
       const { deploy } = await import('./commands/deploy.js');
       return deploy(rest);
+    }
+    case 'stacks': {
+      const { stacks } = await import('./commands/stacks.js');
+      return stacks(rest);
     }
     case 'save':
     case 'github': {

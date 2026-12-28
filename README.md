@@ -67,6 +67,14 @@ Need help anytime:
 npx @rbalansag/vibe-backbone-cli help
 ```
 
+## Stacks and options
+
+See [docs/STACKS.md](docs/STACKS.md) for available stacks, MVP vs Production options, and inclusions.
+
+```bash
+npx @rbalansag/vibe-backbone-cli stacks
+```
+
 ## The CLI
 
 ```bash
