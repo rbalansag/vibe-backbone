@@ -87,12 +87,22 @@ export async function doctor(argv) {
   if (await fs.pathExists(path.join(cwd, 'package.json'))) {
     if (await fs.pathExists(path.join(cwd, 'node_modules'))) ok('Dependencies installed (node_modules found).');
     else warn('Dependencies not installed yet. Run "npm install".');
+    try {
+      const pkg = await fs.readJson(path.join(cwd, 'package.json'));
+      const scripts = pkg.scripts || {};
+      const run = scripts.dev ? 'npm run dev' : scripts.start ? 'npm run start' : null;
+      if (run) ok(`Run command: ${run}`);
+    } catch {}
   }
   if (await fs.pathExists(path.join(cwd, 'requirements.txt'))) {
     const hasVenv = await fs.pathExists(path.join(cwd, '.venv')) || await fs.pathExists(path.join(cwd, 'venv'));
     if (hasVenv) ok('Python virtual environment found.');
     else warn('Python virtual environment not found yet. Create one and install requirements.');
+    if (await fs.pathExists(path.join(cwd, 'app/main.py'))) ok('Run command: uvicorn app.main:app --reload');
   }
+  if (await fs.pathExists(path.join(cwd, 'go.mod'))) ok('Run command: go run ./cmd/server');
+  if (await fs.pathExists(path.join(cwd, 'Cargo.toml'))) ok('Run command: cargo run');
+  if (await fs.pathExists(path.join(cwd, 'pubspec.yaml'))) ok('Run command: flutter run');
 
   if (problems > 0) {
     console.log(`\nProject check finished with ${problems} problem(s).`);
