@@ -11,6 +11,7 @@ import { loadConfig } from '../lib/config.js';
 import { wantsJson, printResult } from '../lib/output.js';
 import { ensureVbDir, vbPath } from '../lib/project-state.js';
 import { setWorkerPid, readPids } from '../lib/processes.js';
+import { ensurePythonSetup, pythonPaths } from '../lib/python-setup.js';
 import { spawn as spawnProc } from 'node:child_process';
 
 function detectRun(cwd, config) {
@@ -23,11 +24,14 @@ function detectRun(cwd, config) {
       if (s.start) return { cmd: 'npm', args: ['run', 'start'], name: 'npm run start' };
     } catch {}
   }
+  const py = pythonPaths(cwd);
+  const pyBin = fs.existsSync(py.python) ? py.python : 'python3';
+  const uvicorn = fs.existsSync(py.uvicorn) ? py.uvicorn : 'uvicorn';
   if (fs.existsSync(path.join(cwd, 'app/main.py'))) {
-    try { const m = fs.readFileSync(path.join(cwd, 'app/main.py'), 'utf8'); if (m.includes('FastAPI')) return { cmd: 'uvicorn', args: ['app.main:app', '--reload'], name: 'uvicorn app.main:app --reload' }; } catch {}
-    return { cmd: 'python3', args: ['-m', 'app.main'], name: 'python -m app.main' };
+    try { const m = fs.readFileSync(path.join(cwd, 'app/main.py'), 'utf8'); if (m.includes('FastAPI')) return { cmd: uvicorn, args: ['app.main:app', '--reload'], name: 'uvicorn app.main:app --reload' }; } catch {}
+    return { cmd: pyBin, args: ['-m', 'app.main'], name: `${pyBin.includes('.venv') ? '.venv python' : 'python3'} -m app.main` };
   }
-  if (fs.existsSync(path.join(cwd, 'game/main.py'))) return { cmd: 'python3', args: ['-m', 'game.main'], name: 'python -m game.main' };
+  if (fs.existsSync(path.join(cwd, 'game/main.py'))) return { cmd: pyBin, args: ['-m', 'game.main'], name: `${pyBin.includes('.venv') ? '.venv python' : 'python3'} -m game.main` };
   if (fs.existsSync(path.join(cwd, 'go.mod'))) return { cmd: 'go', args: ['run', './cmd/server'], name: 'go run ./cmd/server' };
   if (fs.existsSync(path.join(cwd, 'Cargo.toml'))) return { cmd: 'cargo', args: ['run'], name: 'cargo run' };
   if (fs.existsSync(path.join(cwd, 'pubspec.yaml'))) return { cmd: 'flutter', args: ['run'], name: 'flutter run' };
@@ -53,7 +57,7 @@ function detectBuild(cwd) {
 export async function dev(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' }, background: { type: 'boolean' } } }));
+    ({ values } = parseArgs({ args: argv, options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, once: { type: 'boolean' }, 'no-app': { type: 'boolean' }, build: { type: 'boolean' }, background: { type: 'boolean' }, 'no-setup': { type: 'boolean' } } }));
   } catch (e) { throw new CliError(e.message); }
   if (values.help) {
     console.log('Usage: vibe-backbone dev [--once] [--no-app] [--build] [--json]\n\nStart app + background index watcher. Agent-first.');
@@ -61,6 +65,13 @@ export async function dev(argv) {
   }
   const cwd = process.cwd();
   const config = await loadConfig(cwd).catch(() => ({}));
+  const setup = await ensurePythonSetup(cwd, { noSetup: !!values['no-setup'], log: (m) => console.log(m) });
+  if (!setup.ok) {
+    const data = { ok: false, command: 'dev', state: setup.state || 'blocked', summary: setup.message, next: [{ label: 'Fix and retry', command: 'vb run' }] };
+    if (wantsJson(argv)) printResult({ json: true, data }); else console.error(setup.message);
+    process.exitCode = 1;
+    return;
+  }
   const run = values['no-app'] ? null : detectRun(cwd, config);
   if (values.background) {
     await ensureVbDir(cwd);
