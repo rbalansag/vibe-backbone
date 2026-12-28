@@ -677,8 +677,33 @@ namespace Core
 }
 `,
     },
-    files: () => ({}),
-    note: 'Layout only: create the project in Unity Hub, then merge this Assets tree into it.',
+    files: ({ name }) => ({
+      'Assets/Scripts/Core/GameBootstrap.cs': `using UnityEngine;
+
+namespace Core
+{
+    public class GameBootstrap : MonoBehaviour
+    {
+        private void Awake()
+        {
+            Env.Validate("API_URL");
+            Debug.Log("${name} is ready. Start building.");
+        }
+    }
+}
+`,
+      'README.md': `# ${name}
+
+Starter Unity project structure built with VibeBackbone.
+
+## Run
+
+1. Create a 2D/3D project in Unity Hub.
+2. Copy the \`Assets/\` folder from this project into your Unity project.
+3. Add \`GameBootstrap\` to a scene object.
+4. Set \`API_URL\` in your environment before launch.
+`,
+    }),
   },
 
   godot: {
@@ -708,8 +733,32 @@ static func get_value(key: String, fallback: String = "") -> String:
 	return fallback if value.is_empty() else value
 `,
     },
-    files: () => ({}),
-    note: 'Layout only: create the project in the Godot editor, then merge these folders.',
+    files: ({ name }) => ({
+      'project.godot': `[application]
+
+config/name="${name}"
+run/main_scene="res://scenes/main.tscn"
+`,
+      'scenes/main.tscn': `[gd_scene format=3]
+
+[node name="Main" type="Node2D"]
+`,
+      'scripts/main.gd': `extends Node2D
+
+func _ready() -> void:
+	print("${name} is ready. Start building.")
+`,
+      'README.md': `# ${name}
+
+Starter Godot project built with VibeBackbone.
+
+## Run
+
+1. Open this folder in Godot 4.
+2. Set the main scene if needed.
+3. Press Play.
+`,
+    }),
   },
 
   webgpu: {
@@ -740,6 +789,39 @@ export const env = createEnvValidator(schema, { source, exit: false });
         devDeps: { typescript: '^5.6.3', vite: '^5.4.10', '@types/three': '^0.170.0', '@webgpu/types': '^0.1.50' },
         scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
       }),
+      'index.html': `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${name}</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+`,
+      'src/main.ts': `const app = document.getElementById('app');
+if (app) {
+  app.innerHTML = '<main style="font-family:sans-serif;padding:24px"><h1>${name}</h1><p>Your project is ready. Start building.</p></main>';
+}
+`,
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, types: ['@webgpu/types'] },
+        include: ['src']
+      }, null, 2) + '\n',
+      'README.md': `# ${name}
+
+Starter WebGPU/Three.js project built with VibeBackbone.
+
+## Run
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+`,
     }),
   },
 };
