@@ -12,6 +12,7 @@ Usage:
   vibe-backbone check [--ci]            Fail if managed rules drifted or are missing
   vibe-backbone doctor                  Check if your project looks healthy
   vibe-backbone release-note            Create a simple release note
+  vibe-backbone help                    Show simple next steps
   vibe-backbone --version | --help
 
 Run "vibe-backbone init --help" for init options.
@@ -47,9 +48,12 @@ export async function run(argv) {
       const { save } = await import('./commands/save.js');
       return save(rest);
     }
+    case 'help': {
+      const { help } = await import('./commands/help.js');
+      return help();
+    }
     case '-h':
     case '--help':
-    case 'help':
       console.log(HELP);
       return;
     case '-v':
