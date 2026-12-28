@@ -64,14 +64,19 @@ export async function doctor(argv) {
   try {
     execSync('git rev-parse --is-inside-work-tree', { cwd, stdio: 'ignore' });
     ok('Git project ready.');
+    try {
+      const status = execSync('git status --porcelain', { cwd, encoding: 'utf8' }).trim();
+      if (status) warn('You have unsaved changes. Run "vibe-backbone save" to save them to GitHub.');
+      else ok('No unsaved changes.');
+    } catch {}
   } catch {
     warn('Not a git project yet. Run "vibe-backbone save" to set it up.');
   }
 
-  // AGENTS/llms
-  for (const f of ['AGENTS.md', 'llms.txt']) {
+  // docs
+  for (const f of ['AGENTS.md', 'llms.txt', 'README.md']) {
     if (await fs.pathExists(path.join(cwd, f))) ok(`${f} found.`);
-    else warn(`${f} missing (run init/sync to generate).`);
+    else warn(`${f} missing.`);
   }
 
   if (problems > 0) {
