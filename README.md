@@ -94,12 +94,17 @@ Every prompt can be skipped with a flag (see `vibe-backbone init --help`), e.g.:
 npx @rbalansag/vibe-backbone-cli init api --platform backend --stack go --arch layered --domain logistics --docker --yes
 ```
 
-## Using the packages (GitHub Packages)
+## Install
 
-```ini
-# .npmrc in the consuming project
-@rbalansag:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```bash
+npm i -D @rbalansag/vibe-backbone-cli @rbalansag/vibe-backbone-rules
+npm i @rbalansag/vibe-backbone-sdk zod
+```
+
+Or create a new project directly:
+
+```bash
+npx @rbalansag/vibe-backbone-cli init my-app
 ```
 
 ## Developing this monorepo
