@@ -6,6 +6,7 @@ import { execa } from 'execa';
 import { CliError } from '../lib/errors.js';
 import { writeConfig } from '../lib/config.js';
 import { loadRulesPackage, syncRules } from '../lib/rules.js';
+import { recommendSetup } from '../lib/recommend.js';
 import {
   PLATFORMS,
   STACKS,
@@ -112,12 +113,36 @@ export async function init(argv) {
   }
   if (!NAME_RE.test(name)) throw new CliError(`Invalid project name "${name}". Use letters, numbers, "-" or "_".`);
 
-  // Step 1: platform
+  // Step 1: describe what you want (plain language) -> recommendation
+  let recommended = null;
+  const canRecommend = !yes && !values.platform && !values.stack;
+  if (canRecommend) {
+    const idea = await p.text({
+      message: 'What do you want to build? (plain language)',
+      placeholder: 'Example: a mobile app for booking appointments',
+    });
+    if (p.isCancel(idea)) cancelled();
+    if (String(idea || '').trim()) {
+      recommended = recommendSetup(String(idea));
+      const summary = [
+        `Recommended setup: ${PLATFORMS[recommended.platform].label} / ${STACKS[recommended.stack].label}`,
+        `Structure: ${ARCHITECTURES[recommended.arch].label}`,
+        `Design: ${(DESIGN[recommended.platform].find((d) => d.value === recommended.design) || {}).label || recommended.design}`,
+        `Why: ${recommended.reason}`,
+      ].join('\n');
+      p.note(summary, 'Best setup for this project');
+      const useIt = await p.confirm({ message: 'Use this setup?', initialValue: true });
+      if (p.isCancel(useIt)) cancelled();
+      if (!useIt) recommended = null;
+    }
+  }
+
+  // Step 2: platform (or use recommendation)
   const platform = await resolve({
     flag: values.platform,
     valid: Object.keys(PLATFORMS),
     yes,
-    fallback: 'web',
+    fallback: recommended?.platform || 'web',
     label: 'platform',
     prompt: () =>
       p.select({
@@ -132,7 +157,7 @@ export async function init(argv) {
     flag: values.stack,
     valid: stackChoices,
     yes,
-    fallback: stackChoices[0],
+    fallback: recommended?.stack && stackChoices.includes(recommended.stack) ? recommended.stack : stackChoices[0],
     label: `stack for platform "${platform}"`,
     prompt: () =>
       p.select({
@@ -146,7 +171,7 @@ export async function init(argv) {
     flag: values.arch,
     valid: Object.keys(ARCHITECTURES),
     yes,
-    fallback: 'layered',
+    fallback: recommended?.arch || 'layered',
     label: 'architecture',
     prompt: () =>
       p.select({
@@ -161,7 +186,7 @@ export async function init(argv) {
     flag: values.design,
     valid: designChoices.map((d) => d.value),
     yes,
-    fallback: designChoices[0].value,
+    fallback: recommended?.design && designChoices.find((d) => d.value === recommended.design) ? recommended.design : designChoices[0].value,
     label: 'design system',
     prompt: () => p.select({ message: 'Design system & UI', options: designChoices }),
   });

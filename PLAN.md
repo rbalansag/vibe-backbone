@@ -43,9 +43,9 @@ A person describes what they want to build in plain language. VibeBackbone picks
 
 ### Phase 2 — Stack recommendation
 
-- [ ] Add a plain-language project intake prompt.
-- [ ] Define a stack recommendation map (project type -> recommended stack) with simple reasons.
-- [ ] Make `init` recommend a stack first, then let the user accept or change it.
+- [x] Add a plain-language project intake prompt.
+- [x] Define a stack recommendation map (project type -> recommended stack) with simple reasons.
+- [x] Make `init` recommend a stack first, then let the user accept or change it.
 - [ ] Support more stacks/languages over time (start with the most common web/backend/mobile cases).
 
 ### Phase 3 — Full project backbone
@@ -63,5 +63,5 @@ A person describes what they want to build in plain language. VibeBackbone picks
 - [ ] Commit and push `save` feature.
 - [ ] Add CI workflow file.
 - [ ] Add release workflow file.
-- [ ] Add basic tests.
+- [x] Add basic tests.
 - [ ] Run build and rule checks.
