@@ -4,6 +4,8 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import * as p from '@clack/prompts';
 import { CliError } from '../lib/errors.js';
+import { wantsJson } from '../lib/output.js';
+import { makeResult, emitResult } from '../lib/result.js';
 
 const HELP = `Usage: vibe-backbone save [options]
 
@@ -69,6 +71,7 @@ export async function save(argv) {
         message: { type: 'string', short: 'm' },
         'repo-name': { type: 'string' },
         yes: { type: 'boolean', short: 'y', default: false },
+        json: { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
       },
     }));
@@ -81,7 +84,9 @@ export async function save(argv) {
   }
 
   const cwd = process.cwd();
-  p.intro('VibeBackbone — save your work to GitHub');
+  const json = wantsJson(argv);
+  const yes = !!values.yes || json;
+  if (!json) p.intro('VibeBackbone — save your work to GitHub');
 
   if (!has('git')) {
     throw new CliError('git is not installed. Install git first, then run this command again.');
@@ -99,7 +104,7 @@ export async function save(argv) {
   // Ensure git repo
   const inside = git(cwd, ['rev-parse', '--is-inside-work-tree']);
   if (inside.status !== 0) {
-    const ok = values.yes ? true : await p.confirm({ message: 'This folder is not a git project yet. Set it up now?', initialValue: true });
+    const ok = yes ? true : await p.confirm({ message: 'This folder is not a git project yet. Set it up now?', initialValue: true });
     if (p.isCancel(ok) || !ok) throw new CliError('Cancelled. No changes made.');
     gitMust(cwd, ['init']);
     ensureGitignore(cwd);
@@ -120,7 +125,7 @@ export async function save(argv) {
     const folder = path.basename(cwd);
     let repoName = values['repo-name'];
     if (!repoName) {
-      if (values.yes) repoName = folder;
+      if (yes) repoName = folder;
       else {
         const answer = await p.text({ message: 'Name for your GitHub repo:', initialValue: folder, placeholder: folder });
         if (p.isCancel(answer)) throw new CliError('Cancelled. No changes made.');
@@ -128,7 +133,7 @@ export async function save(argv) {
       }
     }
     const confirmMsg = `Create a private GitHub repo named "${repoName}" and connect it?`;
-    const ok = values.yes ? true : await p.confirm({ message: confirmMsg, initialValue: true });
+    const ok = yes ? true : await p.confirm({ message: confirmMsg, initialValue: true });
     if (p.isCancel(ok) || !ok) throw new CliError('Cancelled. No repo was created.');
 
     // Make sure there is at least one commit before creating/pushing
@@ -143,7 +148,9 @@ export async function save(argv) {
       throw new CliError('Could not create the GitHub repo. Check your gh login and repo name, then try again.');
     }
     const remote = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
-    p.outro(remote ? `Saved to GitHub: ${remote}` : 'Saved to GitHub.');
+    const msg = remote ? `Saved to GitHub: ${remote}` : 'Saved to GitHub.';
+    if (json) { await emitResult({ cwd, json: true, command: 'save', result: makeResult({ command:'save', state:'ready', summary: msg, next:[{label:'Deploy', command:'vb deploy'}] }) }); return; }
+    p.outro(msg);
     return;
   }
 
@@ -151,7 +158,9 @@ export async function save(argv) {
   const status = gitMust(cwd, ['status', '--porcelain']);
   if (!status) {
     const remote = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
-    p.outro(remote ? `Nothing new to save. Repo: ${remote}` : 'Nothing new to save. Your project is already up to date.');
+    const msg = remote ? `Nothing new to save. Repo: ${remote}` : 'Nothing new to save. Your project is already up to date.';
+    if (json) { await emitResult({ cwd, json: true, command: 'save', result: makeResult({ command:'save', state:'ready', summary: msg, next:[{label:'Deploy', command:'vb deploy'}] }) }); return; }
+    p.outro(msg);
     return;
   }
 
@@ -173,5 +182,7 @@ export async function save(argv) {
   }
 
   const repoUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
-  p.outro(repoUrl ? `Saved to GitHub: ${repoUrl}` : 'Saved to GitHub.');
+  const msg = repoUrl ? `Saved to GitHub: ${repoUrl}` : 'Saved to GitHub.';
+  if (json) { await emitResult({ cwd, json: true, command: 'save', result: makeResult({ command:'save', state:'ready', summary: msg, next:[{label:'Deploy', command:'vb deploy'}] }) }); return; }
+  p.outro(msg);
 }

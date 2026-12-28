@@ -3,6 +3,8 @@ import { parseArgs } from 'node:util';
 import fs from 'fs-extra';
 import * as p from '@clack/prompts';
 import { execa } from 'execa';
+import { wantsJson } from '../lib/output.js';
+import { makeResult, emitResult } from '../lib/result.js';
 import { CliError } from '../lib/errors.js';
 import { writeConfig } from '../lib/config.js';
 import { loadRulesPackage, syncRules } from '../lib/rules.js';
@@ -40,7 +42,7 @@ Runs the interactive wizard. Any option below skips its prompt.
   --force                    allow a non-empty target directory`;
 
 function cancelled() {
-  p.cancel('Cancelled.');
+  ui.cancel('Cancelled.');
   process.exit(0);
 }
 
@@ -52,7 +54,7 @@ async function resolve({ flag, valid, yes, fallback, prompt, label }) {
   }
   if (yes) return fallback;
   const answer = await prompt();
-  if (p.isCancel(answer)) cancelled();
+  if (ui.isCancel(answer)) cancelled();
   return answer;
 }
 
@@ -77,6 +79,7 @@ function parse(argv) {
         'no-git': { type: 'boolean' },
         yes: { type: 'boolean', short: 'y' },
         force: { type: 'boolean' },
+        json: { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -91,7 +94,7 @@ async function askBool({ flag, yes, fallback, message }) {
   if (flag !== undefined) return flag;
   if (yes) return fallback;
   const answer = await p.confirm({ message, initialValue: fallback });
-  if (p.isCancel(answer)) cancelled();
+  if (ui.isCancel(answer)) cancelled();
   return answer;
 }
 
@@ -101,20 +104,22 @@ export async function init(argv) {
     console.log(HELP);
     return;
   }
-  const yes = Boolean(values.yes);
+  const json = wantsJson(argv);
+  const yes = Boolean(values.yes) || json;
+  const ui = json ? { intro(){}, outro(){}, note(){}, cancel(){}, spinner:()=>({start(){},stop(){}}), log:{info(){},warn(){},error(){}}, isCancel:()=>false, text:async()=>{throw new Error('Interactive input required. Use --yes and flags.');}, select:async()=>{throw new Error('Interactive input required. Use --yes and flags.');}, confirm:async()=>true } : p;
 
-  p.intro('🚀 VibeBackbone — secure project setup');
+  ui.intro('🚀 VibeBackbone — secure project setup');
 
   // Step 0: name
   let name = positionals[0] ?? values.name;
   if (name === undefined) {
     if (yes) throw new CliError('A project name is required with --yes.');
-    name = await p.text({
+    name = await ui.text({
       message: 'Project name',
       placeholder: 'my-app',
       validate: (v) => (NAME_RE.test(v ?? '') ? undefined : 'Use letters, numbers, "-" or "_" (start with a letter or number).'),
     });
-    if (p.isCancel(name)) cancelled();
+    if (ui.isCancel(name)) cancelled();
   }
   if (!NAME_RE.test(name)) throw new CliError(`Invalid project name "${name}". Use letters, numbers, "-" or "_".`);
 
@@ -124,11 +129,11 @@ export async function init(argv) {
   if (canRecommend) {
     let idea = values.describe;
     if (!idea && !yes) {
-      const answer = await p.text({
+      const answer = await ui.text({
         message: 'What do you want to build? (plain language)',
         placeholder: 'Example: a mobile app for booking appointments',
       });
-      if (p.isCancel(answer)) cancelled();
+      if (ui.isCancel(answer)) cancelled();
       idea = String(answer || '');
     }
     if (String(idea || '').trim()) {
@@ -140,12 +145,12 @@ export async function init(argv) {
         `Why: ${recommended.reason}`,
       ].join('\n');
       if (!yes) {
-        p.note(summary, 'Best setup for this project');
-        const useIt = await p.confirm({ message: 'Use this setup?', initialValue: true });
-        if (p.isCancel(useIt)) cancelled();
+        ui.note(summary, 'Best setup for this project');
+        const useIt = await ui.confirm({ message: 'Use this setup?', initialValue: true });
+        if (ui.isCancel(useIt)) cancelled();
         if (!useIt) recommended = null;
       } else {
-        p.log.info(summary);
+        ui.log.info(summary);
       }
     }
   }
@@ -158,7 +163,7 @@ export async function init(argv) {
     fallback: recommended?.platform || 'web',
     label: 'platform',
     prompt: () =>
-      p.select({
+      ui.select({
         message: 'Target platform',
         options: Object.entries(PLATFORMS).map(([value, { label }]) => ({ value, label })),
       }),
@@ -173,7 +178,7 @@ export async function init(argv) {
     fallback: recommended?.stack && stackChoices.includes(recommended.stack) ? recommended.stack : stackChoices[0],
     label: `stack for platform "${platform}"`,
     prompt: () =>
-      p.select({
+      ui.select({
         message: 'Framework / language / engine',
         options: stackChoices.map((value) => ({ value, label: STACKS[value].label })),
       }),
@@ -187,7 +192,7 @@ export async function init(argv) {
     fallback: recommended?.arch || 'layered',
     label: 'architecture',
     prompt: () =>
-      p.select({
+      ui.select({
         message: 'Folder architecture',
         options: Object.entries(ARCHITECTURES).map(([value, { label }]) => ({ value, label })),
       }),
@@ -201,7 +206,7 @@ export async function init(argv) {
     yes,
     fallback: recommended?.design && designChoices.find((d) => d.value === recommended.design) ? recommended.design : designChoices[0].value,
     label: 'design system',
-    prompt: () => p.select({ message: 'Design system & UI', options: designChoices }),
+    prompt: () => ui.select({ message: 'Design system & UI', options: designChoices }),
   });
 
   // Step 5: domain overlay
@@ -212,7 +217,7 @@ export async function init(argv) {
     fallback: 'none',
     label: 'domain overlay',
     prompt: () =>
-      p.select({
+      ui.select({
         message: 'Domain overlay',
         options: Object.entries(DOMAINS).map(([value, label]) => ({ value, label })),
       }),
@@ -226,11 +231,11 @@ export async function init(argv) {
   const target = path.resolve(process.cwd(), name);
   if ((await fs.pathExists(target)) && (await fs.readdir(target)).length > 0 && !values.force) {
     if (yes) throw new CliError(`Directory "${name}" is not empty. Use --force to continue.`);
-    const ok = await p.confirm({ message: `Directory "${name}" is not empty. Continue and keep existing files?`, initialValue: false });
-    if (p.isCancel(ok) || !ok) cancelled();
+    const ok = await ui.confirm({ message: `Directory "${name}" is not empty. Continue and keep existing files?`, initialValue: false });
+    if (ui.isCancel(ok) || !ok) cancelled();
   }
 
-  const s = p.spinner();
+  const s = ui.spinner();
   s.start('Scaffolding project');
   let summary;
   try {
@@ -254,8 +259,10 @@ export async function init(argv) {
   steps.push('npx @rbalansag/vibe-backbone-cli doctor  # check your project');
   steps.push('npx @rbalansag/vibe-backbone-cli save    # save your work to GitHub');
   if (stack.note) steps.push(stack.note);
-  p.note(steps.join('\n'), 'Next steps');
-  p.outro(`Done. VIBEBACKBONE.md created with ${summary.rules} guardrail section(s).`);
+  const result = makeResult({ command: 'init', state: 'ready', summary: `Project created: ${name}`, actions: [{ id: 'scaffold', status: 'applied', detail: `Created ${name}` }], next: [{ label: 'Start project', command: `cd ${name} && vb start` }, { label: 'Run project', command: `cd ${name} && vb run` }], learn: [{ title: 'Simple help', command: 'vb help' }], project: { name, platform, stack: stackId, arch, design, domain } });
+  if (wantsJson(argv)) { await emitResult({ cwd: target, json: true, command: 'init', result }); return; }
+  ui.note(steps.join('\n'), 'Next steps');
+  ui.outro(`Done. VIBEBACKBONE.md created with ${summary.rules} guardrail section(s).`);
 }
 
 async function generate({ target, name, platform, stackId, arch, design, domain, telemetry, docker }) {

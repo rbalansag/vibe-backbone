@@ -37,7 +37,24 @@ What to do:
 
 Learn more (optional): docs/STACKS.md and docs/RECIPES.md`;
   if (json) {
-    printResult({ json: true, data: makeResult({ command: 'help', state: 'ready', summary: 'Help shown.', next: [{ label: 'Start', command: 'vb start' }], learn: [{ title: 'Stacks', command: 'vb stacks' }] }) });
+    printResult({ json: true, data: makeResult({
+      command: 'help',
+      state: 'ready',
+      summary: 'Help shown.',
+      next: [{ label: 'Start', command: 'vb start' }, { label: 'Adopt existing project', command: 'vb adopt' }],
+      learn: [{ title: 'Stacks', command: 'vb stacks' }, { title: 'Agent command cards', doc: 'docs/AGENT_COMMANDS.md' }],
+      commands: [
+        { cmd: 'vb start --json', purpose: 'detect and auto-fix safe issues' },
+        { cmd: 'vb adopt --json', purpose: 'add VibeBackbone to existing project' },
+        { cmd: 'vb fix --json', purpose: 'apply safe fixes' },
+        { cmd: 'vb run --once --json', purpose: 'check run command / run app' },
+        { cmd: 'vb map "<question>" --json', purpose: 'find relevant files fast' },
+        { cmd: 'vb status --json', purpose: 'read project state' },
+        { cmd: 'vb quality --json', purpose: 'run quality gates' },
+        { cmd: 'vb build --json', purpose: 'build for production' },
+        { cmd: 'vb stop --json', purpose: 'stop background workers' },
+      ],
+    }) });
     return;
   }
   console.log(text);
