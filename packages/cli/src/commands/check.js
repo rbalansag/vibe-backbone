@@ -4,6 +4,8 @@ import path from 'node:path';
 import { loadConfig } from '../lib/config.js';
 import { buildPlan, loadRulesPackage } from '../lib/rules.js';
 import { CliError } from '../lib/errors.js';
+import { wantsJson, printResult } from '../lib/output.js';
+import { writeStatus } from '../lib/project-state.js';
 
 const MESSAGES = {
   missing: 'is missing. Run: npx @rbalansag/vibe-backbone-cli sync',
@@ -14,15 +16,13 @@ const MESSAGES = {
 export async function check(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { ci: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
-  } catch (e) {
-    throw new CliError(e.message);
-  }
+    ({ values } = parseArgs({ args: argv, options: { ci: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }));
+  } catch (e) { throw new CliError(e.message); }
   if (values.help) {
-    console.log('Usage: vibe-backbone check [--ci]\n\nExits 1 if VIBEBACKBONE.md is missing or out of date. --ci emits GitHub annotations.');
+    console.log('Usage: vibe-backbone check [--ci] [--json]\n\nExits 1 if VIBEBACKBONE.md is missing or out of date. --ci emits GitHub annotations.');
     return;
   }
-
+  const json = wantsJson(argv);
   const cwd = process.cwd();
   const config = await loadConfig(cwd);
   const pkg = await loadRulesPackage(cwd);
@@ -36,13 +36,20 @@ export async function check(argv) {
     problems.push({ file: config.envValidator, msg: `env validator "${config.envValidator}" (from vibe-backbone.config.json) not found.` });
   }
 
-  if (problems.length === 0) {
+  const ok = problems.length === 0;
+  const data = { ok, command: 'check', state: ok ? 'healthy' : 'needs_fix', issues: problems.map((p) => p.msg), problems };
+  await writeStatus(cwd, { state: data.state, check: { ok, issues: problems.length, checkedAt: new Date().toISOString() } }).catch(() => {});
+
+  if (json) {
+    printResult({ json: true, data });
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  if (ok) {
     console.log(`Guardrails in sync: VIBEBACKBONE.md is up to date.`);
     return;
   }
-  for (const p of problems) {
-    console.error(values.ci ? `::error file=${p.file}::${p.msg}` : `✖ ${p.msg}`);
-  }
+  for (const p of problems) console.error(values.ci ? `::error file=${p.file}::${p.msg}` : `✖ ${p.msg}`);
   console.error(`\n${problems.length} guardrail problem(s) found.`);
   process.exitCode = 1;
 }

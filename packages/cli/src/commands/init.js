@@ -285,6 +285,13 @@ async function generate({ target, name, platform, stackId, arch, design, domain,
     if (!(await fs.pathExists(file))) await fs.outputFile(file, content);
   }
 
+  // bootstrap .env for vibe coders (safe: never overwrite)
+  const envExamplePath = path.join(target, '.env.example');
+  const envPath = path.join(target, '.env');
+  if ((await fs.pathExists(envExamplePath)) && !(await fs.pathExists(envPath))) {
+    await fs.copy(envExamplePath, envPath);
+  }
+
   // vibe-backbone.config.json then VIBEBACKBONE.md guardrails
   const cliPkg = JSON.parse(await fs.readFile(new URL('../../package.json', import.meta.url), 'utf8'));
   const config = {
