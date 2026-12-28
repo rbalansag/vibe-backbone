@@ -20,6 +20,8 @@ Status: mixed — code-side MVP aligned; external blockers remain.
 - Per-stack recipes + BYOX map (`docs/BUILD_YOUR_OWN_X_MAP.md`).
 - Advanced systems starters (opt-in): `c-cli`, `cpp-cmake`, `rust-cli`, `verilog`, `os-barebones`; toolchain detect + `--install-tools` opt-in; run/build/index support.
 - Human CLI output now shows consistent `Next:` / `Learn more:` actions (JSON already had `next/learn`).
+- Gate policy config support (`.vibe-backbone/gates.json`) + optional `osv-scanner`/`npm audit` adapters.
+- Indexer now parses C/C++/Verilog/ASM/CMake files and basic symbols.
 - Release workflow fixed (changesets action v1 for CLI v2).
 
 ## External blockers (not completed)
