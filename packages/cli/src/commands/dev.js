@@ -32,6 +32,10 @@ function detectRun(cwd, config) {
   if (fs.existsSync(path.join(cwd, 'Cargo.toml'))) return { cmd: 'cargo', args: ['run'], name: 'cargo run' };
   if (fs.existsSync(path.join(cwd, 'pubspec.yaml'))) return { cmd: 'flutter', args: ['run'], name: 'flutter run' };
   if (fs.existsSync(path.join(cwd, 'public/index.html')) && !fs.existsSync(path.join(cwd, 'package.json'))) return { cmd: 'npx', args: ['serve', 'public'], name: 'npx serve public' };
+  if (fs.existsSync(path.join(cwd, 'Makefile')) && fs.existsSync(path.join(cwd, 'src/main.c'))) return { cmd: 'make', args: ['run'], name: 'make run' };
+  if (fs.existsSync(path.join(cwd, 'CMakeLists.txt'))) return { cmd: 'cmake', args: ['--build', 'build'], name: 'cmake --build build (build first)' };
+  if (fs.existsSync(path.join(cwd, 'Cargo.toml')) && (config?.stack === 'rust-cli')) return { cmd: 'cargo', args: ['run'], name: 'cargo run' };
+  if (fs.existsSync(path.join(cwd, 'src/top.v'))) return { cmd: 'make', args: ['sim'], name: 'make sim' };
   if (config?.stack === 'godot') return null;
   return null;
 }

@@ -8,6 +8,7 @@ export const PLATFORMS = {
   native: { label: 'Native Mobile (iOS / Android)', stacks: ['swiftui', 'compose'] },
   backend: { label: 'Backend API / Microservices', stacks: ['go', 'fastapi', 'rust-axum', 'node-api', 'python-script', 'node-script'] },
   game: { label: 'Game Development', stacks: ['unity', 'godot', 'webgpu', 'pygame'] },
+  systems: { label: 'Advanced Systems (build-your-own-x)', stacks: ['c-cli', 'cpp-cmake', 'rust-cli', 'verilog', 'os-barebones'] },
 };
 
 export const ARCHITECTURES = {
@@ -49,6 +50,9 @@ export const DESIGN = {
   game: [
     { value: 'engine-ui', label: 'Engine UI toolkit' },
     { value: 'custom', label: 'Custom design tokens' },
+  ],
+  systems: [
+    { value: 'none', label: 'None (systems/CLI)' },
   ],
 };
 
@@ -1320,6 +1324,81 @@ npm run dev
 `,
     }),
   },
+
+  'c-cli': {
+    label: 'C (Makefile CLI/systems starter)',
+    lang: 'C',
+    root: 'src',
+    dirs: ['src', 'include', 'tests'],
+    envExample: 'APP_NAME=my-c-app\n',
+    env: { path: 'src/env.h', content: '#pragma once\n#define APP_NAME "my-c-app"\n' },
+    files: ({ name }) => ({
+      'Makefile': `CC=cc\nCFLAGS=-Wall -Wextra -std=c11 -Iinclude\n\nbuild:\n\t$(CC) $(CFLAGS) -o ${name} src/main.c\n\nrun: build\n\t./${name}\n\ntest:\n\t@echo \"No tests yet\"\n`,
+      'src/main.c': `#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello from ${name}\\n\");\n    return 0;\n}\n`,
+      'README.md': `# ${name}\n\nC starter for build-your-own-x systems projects.\n\n## Run\n\n\`\`\`bash\nmake run\n\`\`\`\n`,
+      '.gitignore': '*.o\n*.out\n' + name + '\n.env\n',
+    }),
+  },
+
+  'cpp-cmake': {
+    label: 'C++ (CMake starter)',
+    lang: 'C++',
+    root: 'src',
+    dirs: ['src', 'include', 'tests'],
+    envExample: 'APP_NAME=my-cpp-app\n',
+    env: { path: 'src/env.hpp', content: '#pragma once\n#define APP_NAME "my-cpp-app"\n' },
+    files: ({ name }) => ({
+      'CMakeLists.txt': `cmake_minimum_required(VERSION 3.20)\nproject(${name} LANGUAGES CXX)\nset(CMAKE_CXX_STANDARD 20)\nadd_executable(${name} src/main.cpp)\n`,
+      'src/main.cpp': `#include <iostream>\nint main() {\n    std::cout << "Hello from ${name}" << std::endl;\n    return 0;\n}\n`,
+      'README.md': `# ${name}\n\nC++ starter for renderer/engine/tool projects.\n\n## Build/Run\n\n\`\`\`bash\ncmake -S . -B build\ncmake --build build\n./build/${name}\n\`\`\`\n`,
+      '.gitignore': 'build/\n.env\n',
+    }),
+  },
+
+  'rust-cli': {
+    label: 'Rust CLI/systems starter',
+    lang: 'Rust',
+    root: 'src',
+    dirs: ['src'],
+    envExample: 'APP_NAME=my-rust-app\n',
+    env: { path: 'src/env.rs', content: 'pub const APP_NAME: &str = "my-rust-app";\n' },
+    files: ({ name }) => ({
+      'Cargo.toml': `[package]\nname = "${name.replace(/[^a-zA-Z0-9_-]/g,'-').toLowerCase()}"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n`,
+      'src/main.rs': `fn main() {\n    println!(\"Hello from ${name}\");\n}\n`,
+      'README.md': `# ${name}\n\nRust starter for CLI/systems/build-your-own-x projects.\n\n## Run\n\n\`\`\`bash\ncargo run\n\`\`\`\n`,
+      '.gitignore': 'target/\n.env\n',
+    }),
+  },
+
+  verilog: {
+    label: 'Verilog (FPGA/processor starter)',
+    lang: 'Verilog',
+    root: 'src',
+    dirs: ['src'],
+    envExample: 'SIM=1\n',
+    env: { path: 'src/config.vh', content: "`define SIM 1\n" },
+    files: ({ name }) => ({
+      'src/top.v': `module top;\n  initial begin\n    $display("Hello from ${name}");\n    $finish;\n  end\nendmodule\n`,
+      'Makefile': `sim:\n\tiverilog -o sim src/top.v && vvp sim\n`,
+      'README.md': `# ${name}\n\nVerilog starter (build-your-own-processor/FPGA experiments).\n\n## Simulate\n\n\`\`\`bash\nmake sim\n\`\`\`\n`,
+      '.gitignore': 'sim\n*.vcd\n.env\n',
+    }),
+  },
+
+  'os-barebones': {
+    label: 'OS barebones (C/ASM starter, experimental)',
+    lang: 'C/ASM',
+    root: 'src',
+    dirs: ['src', 'boot'],
+    envExample: 'ARCH=x86_64\n',
+    env: { path: 'src/env.h', content: '#pragma once\n#define ARCH "x86_64"\n' },
+    files: ({ name }) => ({
+      'src/kernel.c': `void kernel_main(void) {\n    const char *msg = "Hello from ${name} kernel";\n    volatile char *vga = (volatile char*)0xB8000;\n    for (int i = 0; msg[i]; i++) { vga[i*2] = msg[i]; vga[i*2+1] = 0x0f; }\n    for (;;) {}\n}\n`,
+      'boot/boot.S': `.section .text\n.global _start\n_start:\n    call kernel_main\n1:  jmp 1b\n`,
+      'README.md': `# ${name}\n\nExperimental OS barebones starter.\n\nNeeds cross-compiler + QEMU/boot tooling. VibeBackbone creates the starter files; toolchain setup is manual.\n`,
+      '.gitignore': '*.o\n*.bin\n*.iso\nbuild/\n.env\n',
+    }),
+  },
 };
 
 export const GITIGNORE_BASE = ['.env', '.env.local', '.DS_Store'];
@@ -1341,4 +1420,9 @@ export const GITIGNORE_BY_STACK = {
   'rust-axum': ['target/'],
   unity: ['Library/', 'Temp/', 'Logs/', 'obj/', 'UserSettings/'],
   godot: ['.godot/', '*.translation'],
+  'c-cli': ['*.o', '*.out', 'build/'],
+  'cpp-cmake': ['build/', 'cmake-build-*/'],
+  'rust-cli': ['target/'],
+  verilog: ['sim', '*.vcd', '*.out'],
+  'os-barebones': ['*.o', '*.bin', '*.iso', 'build/'],
 };

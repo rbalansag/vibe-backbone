@@ -15,6 +15,9 @@ function detectBuild(cwd) {
   }
   if (fs.existsSync(path.join(cwd, 'go.mod'))) return { cmd: 'go', args: ['build', './...'], name: 'go build ./...' };
   if (fs.existsSync(path.join(cwd, 'Cargo.toml'))) return { cmd: 'cargo', args: ['build', '--release'], name: 'cargo build --release' };
+  if (fs.existsSync(path.join(cwd, 'Makefile')) && fs.existsSync(path.join(cwd, 'src/main.c'))) return { cmd: 'make', args: ['build'], name: 'make build' };
+  if (fs.existsSync(path.join(cwd, 'CMakeLists.txt'))) return { cmd: 'sh', args: ['-lc', 'cmake -S . -B build && cmake --build build'], name: 'cmake build' };
+  if (fs.existsSync(path.join(cwd, 'src/top.v'))) return { cmd: 'make', args: ['sim'], name: 'make sim' };
   return null;
 }
 

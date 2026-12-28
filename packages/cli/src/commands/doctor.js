@@ -10,6 +10,7 @@ import { loadIndex } from '../lib/indexer.js';
 import { writeStatus } from '../lib/project-state.js';
 import { wantsJson, printResult } from '../lib/output.js';
 import { makeResult, emitResult } from '../lib/result.js';
+import { checkToolchain } from '../lib/toolchains.js';
 import { readFile } from 'node:fs/promises';
 
 const HELP = `Usage: vibe-backbone doctor [--json] [--fix]
@@ -156,6 +157,14 @@ export async function doctor(argv) {
   if (await fs.pathExists(path.join(cwd, 'Assets/Scripts/Core/Env.cs'))) ok('Run: open this project in Unity Hub, add Assets to your project, then Play.');
   if (await fs.pathExists(path.join(cwd, 'Sources/App/Core/Env.swift'))) ok('Run: open/create the Xcode project, add Sources/App files, then Run.');
   if (await fs.pathExists(path.join(cwd, 'app/src/main/kotlin/app/core/Env.kt'))) ok('Run: open/create the Android Studio project, add app/ files, then Run.');
+
+  // advanced systems toolchain checks
+  const stackId = config.stack || config.project?.stack;
+  const tc = checkToolchain(stackId);
+  if (tc.checks.length) {
+    if (tc.missing.length === 0) ok(`Toolchain ready (${stackId}).`);
+    else for (const m of tc.missing) warn(`Missing toolchain: ${m.name} (needed for ${stackId}).`, `install ${m.cmd}`);
+  }
 
   const state = issues.length > 0 ? 'needs_fix' : warnings.length > 0 ? 'ready' : 'ready';
   const next = issues.length > 0
