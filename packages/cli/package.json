@@ -1,6 +1,6 @@
 {
   "name": "@rbalansag/vibe-backbone-cli",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "CLI that sets up projects, picks the right stack, and syncs VibeBackbone guardrails for non-developers and vibe-coders.",
   "license": "MIT",
   "type": "module",
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "@rbalansag/vibe-backbone-rules": "^1.0.2",
+    "@rbalansag/vibe-backbone-rules": "^1.0.3",
     "execa": "^9.6.1",
     "fs-extra": "^11.2.0"
   },

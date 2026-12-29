@@ -1,5 +1,13 @@
 # @rbalansag/vibe-backbone-cli
 
+## 1.0.3
+
+### Patch Changes
+
+- Light default quality policy, on-demand tool install flow, and CLI next-action improvements.
+- Updated dependencies
+  - @rbalansag/vibe-backbone-rules@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

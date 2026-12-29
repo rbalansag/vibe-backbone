@@ -1,5 +1,11 @@
 # @rbalansag/vibe-backbone-sdk
 
+## 1.0.3
+
+### Patch Changes
+
+- Light default quality policy, on-demand tool install flow, and CLI next-action improvements.
+
 ## 1.0.2
 
 ### Patch Changes

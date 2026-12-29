@@ -1,6 +1,6 @@
 {
   "name": "@rbalansag/vibe-backbone-rules",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Guardrail rules, AGENTS.md / llms.txt templates, and domain overlays for VibeBackbone.",
   "license": "MIT",
   "type": "module",
